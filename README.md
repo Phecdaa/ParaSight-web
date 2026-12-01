@@ -22,7 +22,7 @@
 
 ### Prasyarat
 - **Node.js** `>= 18` dan `npm`
-- Backend **ParaSight API** sudah berjalan (lokal di `http://localhost:8000` atau cloud di `https://parasight-api-357c5.containers.snapdeploy.app`)
+- Backend **ParaSight API** sudah berjalan (lokal di `http://localhost:8000` atau cloud di `https://parasight-api-13sk.ethiodeploy.app`)
 
 ### Langkah Instalasi & Menjalankan Frontend
 ```bash
@@ -42,7 +42,7 @@ Buka browser di `http://localhost:5173`.
 2. Buka [vercel.com](https://vercel.com) -> **Add New Project** -> pilih repositori **`ParaSight-web`**.
 3. Pada bagian **Environment Variables** (opsional karena nilai default sudah mengarah ke server produksi):
    - Key: `VITE_API_BASE_URL`
-   - Value: `https://parasight-api-357c5.containers.snapdeploy.app`
+   - Value: `https://parasight-api-13sk.ethiodeploy.app`
 4. Klik **Deploy**.
 
 ---

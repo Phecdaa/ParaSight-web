@@ -1,6 +1,6 @@
 const BASE = (
   import.meta.env.VITE_API_BASE_URL ||
-  'https://parasight-api-357c5.containers.snapdeploy.app'
+  'https://parasight-api-13sk.ethiodeploy.app'
 ).replace(/\/$/, '');
 
 export async function getHealth() {

@@ -11,43 +11,65 @@ import GuideAndDisclaimer from './components/GuideAndDisclaimer.jsx';
 export default function App() {
   const root = useRef(null);
   const [health, setHealth] = useState({ state: 'checking' });
+  const [mode, setMode] = useState('single');
   const [items, setItems] = useState([]);
   const [activeId, setActiveId] = useState(null);
+  const [selectedCellIndex, setSelectedCellIndex] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // anim start
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const ctx = gsap.context(() => {
-      gsap.from('[data-enter]', { opacity: 0, y: 24, duration: 0.7, stagger: 0.08, ease: 'power3.out', clearProps: 'all' });
+      gsap.from('[data-enter]', {
+        opacity: 0,
+        y: 24,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'all',
+      });
     }, root);
     return () => ctx.revert();
   }, []);
 
-  // health check
-  useEffect(() => {
-    let alive = true;
-    const check = async () => {
-      try {
-        const h = await getHealth();
-        if (alive) setHealth({ state: h.model_loaded ? 'ready' : 'no-model' });
-      } catch {
-        if (alive) setHealth({ state: 'down' });
-      }
-    };
-    check();
-    const t = setInterval(check, 15000);
-    return () => { alive = false; clearInterval(t); };
+  const checkHealth = useCallback(async () => {
+    setHealth({ state: 'checking' });
+    try {
+      const h = await getHealth();
+      setHealth({ state: h.model_loaded ? 'ready' : 'no-model' });
+    } catch {
+      setHealth({ state: 'down' });
+    }
   }, []);
 
-  const analyze = useCallback(async (file) => {
-    setLoading(true); setError('');
+  // Cek kesehatan server sekali saat halaman dibuka (tanpa polling 15 detik agar hemat kuota server)
+  useEffect(() => {
+    checkHealth();
+  }, [checkHealth]);
+
+  const pickDefaultCell = (result) => {
+    if (result?.mode !== 'smear' || !result.cells?.length) return null;
+    const withCam = result.cells.find((c) => c.gradcam_base64);
+    return (withCam || result.cells[0]).index;
+  };
+
+  const analyze = useCallback(async (file, targetMode = 'single') => {
+    setLoading(true);
+    setError('');
     try {
-      const result = await predict(file);
-      const item = { id: crypto.randomUUID(), name: file.name, previewUrl: URL.createObjectURL(file), result, time: new Date() };
+      const result = await predict(file, targetMode);
+      setHealth({ state: 'ready' });
+      const item = {
+        id: crypto.randomUUID(),
+        name: file.name,
+        previewUrl: URL.createObjectURL(file),
+        result,
+        time: new Date(),
+      };
       setItems((prev) => [item, ...prev]);
       setActiveId(item.id);
+      setSelectedCellIndex(pickDefaultCell(result));
     } catch (e) {
       setError(e.message);
     } finally {
@@ -55,22 +77,59 @@ export default function App() {
     }
   }, []);
 
+  const handleSelectItem = useCallback(
+    (id) => {
+      setActiveId(id);
+      const found = items.find((i) => i.id === id);
+      setSelectedCellIndex(pickDefaultCell(found?.result));
+    },
+    [items]
+  );
+
   const active = items.find((i) => i.id === activeId) || null;
 
   return (
     <div ref={root} className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
-      <div data-enter><Header health={health} /></div>
-        <div className="space-y-5 lg:space-y-0 lg:grid lg:gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="space-y-5">
-          <div data-enter><UploadPanel onAnalyze={analyze} loading={loading} error={error} setError={setError} disabled={health.state === 'down'} /></div>
-          <div data-enter><SessionQueue items={items} activeId={activeId} onSelect={setActiveId} /></div>
+      <div data-enter>
+        <Header health={health} onRecheck={checkHealth} />
+      </div>
+      <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-5 lg:space-y-0">
+        <div className="space-y-5">
+          <div data-enter>
+            <UploadPanel
+              mode={mode}
+              setMode={setMode}
+              onAnalyze={analyze}
+              loading={loading}
+              error={error}
+              setError={setError}
+              sleeping={health.state === 'down'}
+            />
+          </div>
+          <div data-enter>
+            <SessionQueue items={items} activeId={activeId} onSelect={handleSelectItem} />
+          </div>
         </div>
         <div className="space-y-5">
-          <div data-enter><ResultPanel item={active} /></div>
-          <div data-enter><GradcamInspector item={active} /></div>
+          <div data-enter>
+            <ResultPanel
+              item={active}
+              selectedCellIndex={selectedCellIndex}
+              onSelectCell={setSelectedCellIndex}
+            />
+          </div>
+          <div data-enter>
+            <GradcamInspector
+              item={active}
+              selectedCellIndex={selectedCellIndex}
+              onSelectCell={setSelectedCellIndex}
+            />
+          </div>
         </div>
       </div>
-      <div data-enter><GuideAndDisclaimer disclaimer={active?.result?.disclaimer} /></div>
+      <div data-enter>
+        <GuideAndDisclaimer disclaimer={active?.result?.disclaimer} />
+      </div>
     </div>
   );
 }

@@ -5,8 +5,9 @@ export default function GuideAndDisclaimer({ disclaimer }) {
         <h2 className="text-lg font-bold">Panduan membaca hasil &amp; Grad-CAM</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
           <li>
-            <b>Grad-CAM (Warna Hangat):</b> Area merah/kuning menandai piksel yang paling kuat mendorong keputusan
-            model (misalnya cincin parasit <i>Plasmodium</i> di dalam eritrosit).
+            <b>Grad-CAM Fokus Parasit:</b> Peta panas selalu memetakan kekuatan fitur ke arah kelas{' '}
+            <b>Parasitized</b>. Warna merah/kuning menandai lokasi kandidat parasit atau inklusi mencurigakan di dalam
+            sel, sedangkan warna biru merata menandakan sitoplasma sel bersih (tidak ditemukan sinyal parasit).
           </li>
           <li>
             <b>Mode Sel Tunggal:</b> Cocok untuk memvalidasi satu sel darah merah secara spesifik dengan kontrol

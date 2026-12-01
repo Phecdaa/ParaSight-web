@@ -43,10 +43,39 @@ export default function App() {
     }
   }, []);
 
-  // Cek kesehatan server sekali saat halaman dibuka (tanpa polling 15 detik agar hemat kuota server)
+  // Cek kesehatan server saat halaman dibuka; ulangi otomatis hanya bila server sedang bangun dari sleep
   useEffect(() => {
-    checkHealth();
-  }, [checkHealth]);
+    let cancelled = false;
+    let attempts = 0;
+    let timer = null;
+
+    const wakeLoop = async () => {
+      if (cancelled) return;
+      if (attempts === 0) setHealth({ state: 'checking' });
+      try {
+        const h = await getHealth();
+        if (cancelled) return;
+        if (h.model_loaded) {
+          setHealth({ state: 'ready' });
+          return; // Berhenti total begitu siap agar tidak menguras kuota server!
+        }
+        setHealth({ state: 'no-model' });
+      } catch {
+        if (cancelled) return;
+        setHealth({ state: attempts < 10 ? 'checking' : 'down' });
+      }
+      attempts += 1;
+      if (attempts < 12 && !cancelled) {
+        timer = setTimeout(wakeLoop, 6000);
+      }
+    };
+
+    wakeLoop();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   const pickDefaultCell = (result) => {
     if (result?.mode !== 'smear' || !result.cells?.length) return null;

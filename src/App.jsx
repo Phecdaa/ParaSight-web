@@ -1,37 +1,108 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { getHealth, predict } from './services/api.js';
 import Header from './components/Header.jsx';
+import LandingPage from './components/LandingPage.jsx';
 import UploadPanel from './components/UploadPanel.jsx';
 import ResultPanel from './components/ResultPanel.jsx';
 import GradcamInspector from './components/GradcamInspector.jsx';
 import SessionQueue from './components/SessionQueue.jsx';
 import GuideAndDisclaimer from './components/GuideAndDisclaimer.jsx';
 
+export const SPECIMEN_SAMPLES = {
+  single: [
+    {
+      id: 'sample-parasitized',
+      label: 'Eritrosit Parasitized',
+      meta: 'Cincin kromatin Giemsa',
+      filename: 'parasitized.png',
+      url: '/samples/parasitized.png',
+      tag: 'Referensi Positif',
+    },
+    {
+      id: 'sample-uninfected',
+      label: 'Eritrosit Uninfected',
+      meta: 'Sitoplasma eritrosit bersih',
+      filename: 'uninfected.png',
+      url: '/samples/uninfected.png',
+      tag: 'Referensi Negatif',
+    },
+  ],
+  smear: [
+    {
+      id: 'sample-smear',
+      label: 'Apusan Darah Tipis',
+      meta: 'Mikrograf monolayer · 507×397 px',
+      filename: 'smear_sample.jpg',
+      url: '/samples/smear_sample.jpg',
+      tag: 'Referensi Apusan',
+    },
+  ],
+};
+
+const ACCEPT = ['image/png', 'image/jpeg', 'image/webp'];
+const MAX_BYTES = 5 * 1024 * 1024;
+
+function getViewFromHash() {
+  if (typeof window === 'undefined') return 'landing';
+  return window.location.hash === '#skrining' ? 'workspace' : 'landing';
+}
+
 export default function App() {
-  const root = useRef(null);
+  const [activeView, setActiveView] = useState(getViewFromHash);
   const [health, setHealth] = useState({ state: 'checking' });
   const [mode, setMode] = useState('single');
   const [items, setItems] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const [selectedCellIndex, setSelectedCellIndex] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [error, setError] = useState('');
+  const [canRetry, setCanRetry] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
-  useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const ctx = gsap.context(() => {
-      gsap.from('[data-enter]', {
-        opacity: 0,
-        y: 24,
-        duration: 0.7,
-        stagger: 0.08,
-        ease: 'power3.out',
-        clearProps: 'all',
-      });
-    }, root);
-    return () => ctx.revert();
+  const [stagedFile, setStagedFile] = useState(null);
+  const [stagedPreviewUrl, setStagedPreviewUrl] = useState('');
+  const [selectedSample, setSelectedSample] = useState(SPECIMEN_SAMPLES.single[0]);
+
+  const itemUrlsRef = useRef([]);
+  const lastAttemptRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      itemUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+    };
   }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setActiveView(getViewFromHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (!stagedFile) {
+      setStagedPreviewUrl('');
+      return;
+    }
+    const url = URL.createObjectURL(stagedFile);
+    setStagedPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [stagedFile]);
+
+  useEffect(() => {
+    if (!loading) {
+      setElapsedSeconds(0);
+      return;
+    }
+    const startedAt = Date.now();
+    const interval = setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [loading]);
 
   const checkHealth = useCallback(async () => {
     setHealth({ state: 'checking' });
@@ -43,7 +114,7 @@ export default function App() {
     }
   }, []);
 
-  // Cek kesehatan server saat halaman dibuka; ulangi otomatis hanya bila server sedang bangun dari sleep
+  // Background health warm-up on mount (starts even on Landing)
   useEffect(() => {
     let cancelled = false;
     let attempts = 0;
@@ -57,7 +128,7 @@ export default function App() {
         if (cancelled) return;
         if (h.model_loaded) {
           setHealth({ state: 'ready' });
-          return; // Berhenti total begitu siap agar tidak menguras kuota server!
+          return;
         }
         setHealth({ state: 'no-model' });
       } catch {
@@ -77,88 +148,308 @@ export default function App() {
     };
   }, []);
 
+  const navigateTo = useCallback((view) => {
+    const targetHash = view === 'workspace' ? '#skrining' : '#beranda';
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    setActiveView(view);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  }, []);
+
+  const scrollMobileToStage = useCallback(() => {
+    if (typeof window === 'undefined' || window.innerWidth >= 1024) return;
+    const stageEl = document.getElementById('optical-stage');
+    if (!stageEl) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    stageEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }, []);
+
   const pickDefaultCell = (result) => {
     if (result?.mode !== 'smear' || !result.cells?.length) return null;
     const withCam = result.cells.find((c) => c.gradcam_base64);
     return (withCam || result.cells[0]).index;
   };
 
-  const analyze = useCallback(async (file, targetMode = 'single') => {
-    setLoading(true);
+  const handleModeChange = useCallback((nextMode) => {
+    setMode(nextMode);
     setError('');
-    try {
-      const result = await predict(file, targetMode);
-      setHealth({ state: 'ready' });
-      const item = {
-        id: crypto.randomUUID(),
-        name: file.name,
-        previewUrl: URL.createObjectURL(file),
-        result,
-        time: new Date(),
-      };
-      setItems((prev) => [item, ...prev]);
-      setActiveId(item.id);
-      setSelectedCellIndex(pickDefaultCell(result));
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
+    setCanRetry(false);
+    setStagedFile(null);
+    setStagedPreviewUrl('');
+    setActiveId(null);
+    setSelectedCellIndex(null);
+    setSelectedSample(SPECIMEN_SAMPLES[nextMode][0]);
   }, []);
+
+  const handleLaunchSpecimen = useCallback(
+    (targetMode, sampleId) => {
+      const list = SPECIMEN_SAMPLES[targetMode] || SPECIMEN_SAMPLES.single;
+      const sample = list.find((s) => s.id === sampleId) || list[0];
+      setMode(targetMode);
+      setSelectedSample(sample);
+      setStagedFile(null);
+      setStagedPreviewUrl('');
+      setActiveId(null);
+      setSelectedCellIndex(null);
+      setError('');
+      setCanRetry(false);
+      navigateTo('workspace');
+    },
+    [navigateTo]
+  );
+
+  const handleStageFile = useCallback((candidate) => {
+    if (!candidate) return;
+    if (!ACCEPT.includes(candidate.type)) {
+      setError('Format berkas tidak didukung. Gunakan PNG, JPG, JPEG, atau WEBP.');
+      setCanRetry(false);
+      return;
+    }
+    if (candidate.size > MAX_BYTES) {
+      setError(
+        `Ukuran berkas ${(candidate.size / 1048576).toFixed(1)} MB melebihi batas maksimal 5 MB.`
+      );
+      setCanRetry(false);
+      return;
+    }
+    setError('');
+    setCanRetry(false);
+    setActiveId(null);
+    setStagedFile(candidate);
+  }, []);
+
+  const handleClearStaged = useCallback(() => {
+    setStagedFile(null);
+    setStagedPreviewUrl('');
+    setError('');
+    setCanRetry(false);
+  }, []);
+
+  const handleSelectSample = useCallback((sample) => {
+    setError('');
+    setCanRetry(false);
+    setStagedFile(null);
+    setStagedPreviewUrl('');
+    setActiveId(null);
+    setSelectedSample(sample);
+  }, []);
+
+  const analyze = useCallback(
+    async (file, targetMode = 'single') => {
+      lastAttemptRef.current = { file, mode: targetMode };
+      setLoading(true);
+      setError('');
+      setCanRetry(false);
+      scrollMobileToStage();
+
+      try {
+        const result = await predict(file, targetMode);
+        setHealth({ state: 'ready' });
+        const previewUrl = URL.createObjectURL(file);
+        itemUrlsRef.current.push(previewUrl);
+        const item = {
+          id: crypto.randomUUID(),
+          name: file.name,
+          previewUrl,
+          result,
+          time: new Date(),
+        };
+        setItems((prev) => [item, ...prev]);
+        setActiveId(item.id);
+        setSelectedCellIndex(pickDefaultCell(result));
+        scrollMobileToStage();
+      } catch (e) {
+        setError(e.message);
+        setCanRetry(true);
+        if (e?.isNetworkOrTimeout) {
+          checkHealth();
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [checkHealth, scrollMobileToStage]
+  );
+
+  const runSampleAnalysis = useCallback(
+    async (sample, targetMode) => {
+      setError('');
+      setCanRetry(false);
+      setSelectedSample(sample);
+      try {
+        const res = await fetch(sample.url);
+        const blob = await res.blob();
+        if (!res.ok || !blob.type.startsWith('image/')) throw new Error('missing');
+        const nextFile = new File([blob], sample.filename, { type: blob.type });
+        setStagedFile(nextFile);
+        analyze(nextFile, targetMode);
+      } catch {
+        setError(`Berkas sampel tidak ditemukan di public${sample.url}.`);
+        setCanRetry(false);
+      }
+    },
+    [analyze]
+  );
+
+  const handleAnalyzeActiveStage = useCallback(() => {
+    if (stagedFile) {
+      analyze(stagedFile, mode);
+    } else if (selectedSample) {
+      runSampleAnalysis(selectedSample, mode);
+    }
+  }, [stagedFile, selectedSample, mode, analyze, runSampleAnalysis]);
+
+  const handleRetry = useCallback(() => {
+    if (lastAttemptRef.current?.file) {
+      analyze(lastAttemptRef.current.file, lastAttemptRef.current.mode);
+    } else {
+      handleAnalyzeActiveStage();
+    }
+  }, [analyze, handleAnalyzeActiveStage]);
 
   const handleSelectItem = useCallback(
     (id) => {
       setActiveId(id);
       const found = items.find((i) => i.id === id);
+      if (found?.result?.mode) {
+        setMode(found.result.mode);
+      }
       setSelectedCellIndex(pickDefaultCell(found?.result));
+      scrollMobileToStage();
     },
-    [items]
+    [items, scrollMobileToStage]
   );
 
   const active = items.find((i) => i.id === activeId) || null;
+  const stagePreview =
+    stagedFile && stagedPreviewUrl
+      ? {
+          src: stagedPreviewUrl,
+          name: stagedFile.name,
+          meta: `${stagedFile.size < 1048576 ? `${(stagedFile.size / 1024).toFixed(0)} KB` : `${(stagedFile.size / 1048576).toFixed(2)} MB`} · Berkas lokal`,
+          isReference: false,
+        }
+      : selectedSample
+        ? {
+            src: selectedSample.url,
+            name: selectedSample.label,
+            meta: selectedSample.meta,
+            isReference: true,
+          }
+        : null;
 
   return (
-    <div ref={root} className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
-      <div data-enter>
-        <Header health={health} onRecheck={checkHealth} />
+    <MotionConfig reducedMotion="user">
+      <div className="paper-surface flex min-h-screen flex-col text-[#0F1D22]">
+        <a
+          href={activeView === 'workspace' ? '#optical-stage' : '#main-content'}
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[#0E7490] focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+        >
+          {activeView === 'workspace' ? 'Langsung ke ruang mikroskop' : 'Langsung ke konten utama'}
+        </a>
+
+        <Header
+          activeView={activeView}
+          onNavigate={navigateTo}
+          mode={mode}
+          onModeChange={handleModeChange}
+          health={health}
+          onRecheck={checkHealth}
+          onOpenGuide={() => setGuideOpen(true)}
+          onEnterWorkspace={() => navigateTo('workspace')}
+        />
+
+        <AnimatePresence mode="wait" initial={false}>
+          {activeView === 'landing' ? (
+            <motion.main
+              key="landing"
+              id="main-content"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="flex-1"
+            >
+              <LandingPage
+                onEnterWorkspace={() => navigateTo('workspace')}
+                onLaunchSpecimen={handleLaunchSpecimen}
+              />
+            </motion.main>
+          ) : (
+            <motion.main
+              key="workspace"
+              id="main-content"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="grid flex-1 grid-cols-1 lg:grid-cols-[336px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
+            >
+              <UploadPanel
+                mode={mode}
+                samples={SPECIMEN_SAMPLES[mode]}
+                selectedSample={selectedSample}
+                stagedFile={stagedFile}
+                stagedPreviewUrl={stagedPreviewUrl}
+                onStageFile={handleStageFile}
+                onClearStaged={handleClearStaged}
+                onSelectSample={handleSelectSample}
+                onAnalyze={handleAnalyzeActiveStage}
+                onRetry={handleRetry}
+                canRetry={canRetry}
+                loading={loading}
+                elapsedSeconds={elapsedSeconds}
+                error={error}
+                sleeping={health.state === 'down'}
+                onWakeServer={checkHealth}
+                className="rail-atelier order-1 lg:col-start-1 lg:row-start-1"
+              />
+
+              <section
+                id="optical-stage"
+                aria-label="Ruang mikroskop optik dan inspektor Grad-CAM"
+                aria-live="polite"
+                className="order-2 flex min-w-0 flex-1 scroll-mt-4 flex-col bg-white lg:col-start-2 lg:row-span-2 lg:row-start-1"
+              >
+                <ResultPanel
+                  mode={mode}
+                  item={active}
+                  stagePreview={stagePreview}
+                  loading={loading}
+                  elapsedSeconds={elapsedSeconds}
+                  selectedCellIndex={selectedCellIndex}
+                  onSelectCell={setSelectedCellIndex}
+                  onDropFile={handleStageFile}
+                />
+                {active && (
+                  <div className="border-t border-[#E3ECEF]">
+                    <GradcamInspector
+                      item={active}
+                      selectedCellIndex={selectedCellIndex}
+                      onSelectCell={setSelectedCellIndex}
+                    />
+                  </div>
+                )}
+              </section>
+
+              <SessionQueue
+                items={items}
+                activeId={activeId}
+                onSelect={handleSelectItem}
+                className="rail-atelier order-3 border-t border-[#E3ECEF]/80 lg:col-start-1 lg:row-start-2 lg:border-t-0"
+              />
+            </motion.main>
+          )}
+        </AnimatePresence>
+
+        <GuideAndDisclaimer
+          open={guideOpen}
+          onOpen={() => setGuideOpen(true)}
+          onClose={() => setGuideOpen(false)}
+        />
       </div>
-      <div className="space-y-5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-5 lg:space-y-0">
-        <div className="space-y-5">
-          <div data-enter>
-            <UploadPanel
-              mode={mode}
-              setMode={setMode}
-              onAnalyze={analyze}
-              loading={loading}
-              error={error}
-              setError={setError}
-              sleeping={health.state === 'down'}
-            />
-          </div>
-          <div data-enter>
-            <SessionQueue items={items} activeId={activeId} onSelect={handleSelectItem} />
-          </div>
-        </div>
-        <div className="space-y-5">
-          <div data-enter>
-            <ResultPanel
-              item={active}
-              selectedCellIndex={selectedCellIndex}
-              onSelectCell={setSelectedCellIndex}
-            />
-          </div>
-          <div data-enter>
-            <GradcamInspector
-              item={active}
-              selectedCellIndex={selectedCellIndex}
-              onSelectCell={setSelectedCellIndex}
-            />
-          </div>
-        </div>
-      </div>
-      <div data-enter>
-        <GuideAndDisclaimer disclaimer={active?.result?.disclaimer} />
-      </div>
-    </div>
+    </MotionConfig>
   );
 }

@@ -2,32 +2,316 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  color: #2a2745;
+@layer base {
+  :root {
+    color-scheme: light;
+    --bg-paper: #f6f8f9;
+    --bg-stage: #ffffff;
+    --bg-deep: #0b252c;
+    --bg-wash: #eaf0f3;
+    --border-hairline: rgba(15, 29, 34, 0.09);
+    --ink-primary: #0f1d22;
+    --ink-secondary: #445860;
+    --accent-clinical: #0e7490;
+    --accent-hover: #0a5b71;
+  }
+
+  html {
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-paper);
+    color: var(--ink-primary);
+    font-family: "Source Sans 3", system-ui, sans-serif;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(14, 116, 144, 0.16);
+    color: #0f1d22;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-clinical);
+    outline-offset: 2px;
+  }
+
+  .surface-deep :focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 2px;
+  }
+
+  :target {
+    scroll-margin-top: 84px;
+  }
+
+  :focus {
+    scroll-margin-top: 84px;
+    scroll-margin-bottom: 48px;
+  }
+
+  input[type='range'] {
+    accent-color: var(--accent-clinical);
+  }
+}
+
+@layer components {
+  .btn-clinical {
+    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0E7490] px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,box-shadow,transform] duration-150 hover:bg-[#0A5B71] active:scale-[0.985] active:bg-[#084A5C] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[40px];
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 1px 2px rgba(11, 37, 44, 0.16),
+      0 10px 24px -10px rgba(14, 116, 144, 0.55);
+  }
+
+  .btn-clinical:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 3px 6px rgba(11, 37, 44, 0.18),
+      0 14px 30px -10px rgba(14, 116, 144, 0.62);
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#0F1D22]/[0.11] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F1D22] transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-[#0F1D22]/[0.2] hover:bg-[#F2F6F8] active:scale-[0.985] active:bg-[#E7EFF2] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[36px] sm:py-1.5 sm:text-xs;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 1px 2px rgba(15, 29, 34, 0.04);
+  }
+
+  .tabular-metric {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Luxury porcelain sidebar surface with fine mineral grain & soft studio lighting */
+.rail-atelier {
+  background-color: #f4f7f9;
+  background-image:
+    radial-gradient(ellipse 120% 45% at 0% 0%, rgba(255, 255, 255, 0.94) 0%, transparent 65%),
+    radial-gradient(ellipse 90% 40% at 100% 100%, rgba(14, 116, 144, 0.055) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.036'/%3E%3C/svg%3E");
+  box-shadow: inset -1px 0 0 rgba(15, 29, 34, 0.065);
+}
+
+/* Tactile floating porcelain cards (resting & active) */
+.tactile-card {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 29, 34, 0.075);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 1px 2px rgba(15, 29, 34, 0.03);
+}
+
+.tactile-card-active {
+  background: #ffffff;
+  border: 1px solid rgba(14, 116, 144, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 6px rgba(15, 29, 34, 0.05),
+    0 12px 26px -14px rgba(14, 116, 144, 0.24);
+}
+
+/* Recessed luxury upload dock */
+.upload-dock {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 251, 252, 0.95) 100%);
+  border: 1px solid rgba(15, 29, 34, 0.11);
+  box-shadow:
+    inset 0 2px 5px rgba(15, 29, 34, 0.035),
+    0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.upload-dock:hover {
+  border-color: rgba(14, 116, 144, 0.45);
+  background: #ffffff;
+  box-shadow:
+    0 2px 8px rgba(15, 29, 34, 0.045),
+    0 12px 26px -14px rgba(14, 116, 144, 0.2);
+}
+
+.upload-dock-drag {
+  background: #ffffff;
+  border: 1px solid #0e7490;
+  box-shadow:
+    0 0 0 3px rgba(14, 116, 144, 0.14),
+    0 12px 26px -12px rgba(14, 116, 144, 0.26);
+}
+
+/* Soft optical circular thumbnail aperture */
+.thumb-aperture {
+  box-shadow:
+    0 0 0 1px rgba(15, 29, 34, 0.08),
+    0 3px 8px -3px rgba(11, 37, 44, 0.22),
+    inset 0 0 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Archival mineral paper with studio overhead illumination */
+.paper-surface {
+  background-color: #f6f8f9;
+  background-image:
+    radial-gradient(ellipse 80% 42% at 68% -6%, rgba(14, 116, 144, 0.075) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 35% at 8% 12%, rgba(255, 255, 255, 0.9) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* Deep anodized optical chamber with soft condenser dome & micro grain */
+.deep-optical-surface {
+  background-color: #092026;
+  background-image:
+    radial-gradient(ellipse 72% 48% at 24% 8%, rgba(23, 102, 122, 0.45) 0%, transparent 68%),
+    radial-gradient(ellipse 56% 44% at 84% 84%, rgba(14, 116, 144, 0.24) 0%, transparent 72%),
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 26px 26px, 160px 160px;
+}
+
+/* Studio-grade tactile optical housing (replaces stiff flat bordered boxes) */
+.optical-housing {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdfe 100%);
+  border: 1px solid rgba(15, 29, 34, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 1px 2px rgba(11, 37, 44, 0.04),
+    0 10px 28px -12px rgba(11, 37, 44, 0.1),
+    0 32px 68px -28px rgba(11, 37, 44, 0.16);
+}
+
+/* Brightfield optical condenser stage */
+.brightfield-well {
+  background-color: #eef3f6;
+  background-image:
+    radial-gradient(circle at center, rgba(255, 255, 255, 0.98) 18%, rgba(236, 243, 246, 0.92) 66%, rgba(217, 229, 235, 0.96) 100%),
+    linear-gradient(to right, rgba(15, 29, 34, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 29, 34, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px, 26px 26px;
+  box-shadow:
+    inset 0 2px 10px rgba(11, 37, 44, 0.055),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Optical circular aperture housing for NIH single-cell specimens */
+.eyepiece-lens {
+  position: relative;
+  background: radial-gradient(circle at 48% 46%, #132329 0%, #091317 72%, #050b0d 100%);
+  box-shadow:
+    0 0 0 1px rgba(15, 29, 34, 0.14),
+    0 0 0 7px rgba(255, 255, 255, 0.78),
+    0 0 0 8px rgba(15, 29, 34, 0.06),
+    0 20px 44px -14px rgba(11, 37, 44, 0.34),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 0 28px rgba(0, 0, 0, 0.72);
+}
+
+/* Soft circular aperture vignette mask smoothing jagged NIH cutout pixels */
+.aperture-mask {
+  -webkit-mask-image: radial-gradient(circle at center, #000 62%, rgba(0, 0, 0, 0.82) 76%, transparent 94%);
+  mask-image: radial-gradient(circle at center, #000 62%, rgba(0, 0, 0, 0.82) 76%, transparent 94%);
+}
+
+/* Subtle specular lens glare arc */
+.eyepiece-lens::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
   background:
-    radial-gradient(60% 50% at 8% 8%, #dfe7fb 0%, transparent 70%),
-    radial-gradient(50% 45% at 95% 20%, #d6f3e8 0%, transparent 70%),
-    radial-gradient(55% 50% at 10% 85%, #e6dcf8 0%, transparent 70%),
-    radial-gradient(50% 45% at 92% 90%, #fbdde4 0%, transparent 70%),
-    #eef1fa;
-  background-attachment: fixed;
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at center, transparent 58%, rgba(5, 11, 13, 0.78) 98%);
 }
-.glass {
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 10px 40px -12px rgba(90, 80, 160, 0.18);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+
+/* Dark chamber eyepiece bezel */
+.eyepiece-lens-dark {
+  position: relative;
+  background: radial-gradient(circle at center, #0d1f25 0%, #050d10 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 0 0 6px rgba(255, 255, 255, 0.04),
+    0 18px 38px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 24px rgba(0, 0, 0, 0.7);
 }
-.tile { background: rgba(255, 255, 255, 0.7); border-radius: 1rem; }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  border-radius: .9rem; padding: .6rem 1rem; font-size: .875rem; font-weight: 600;
-  background: rgba(255,255,255,.85); border: 1px solid rgba(120,110,190,.18); transition: background .15s;
+
+.eyepiece-lens-dark::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at center, transparent 58%, rgba(4, 11, 14, 0.82) 98%);
 }
-.btn:hover:not(:disabled) { background: #fff; }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
-:focus-visible { outline: 2px solid #5b4fe0; outline-offset: 2px; }
-input[type='range'] { accent-color: #5b4fe0; }
+
+/* Optical condenser scan sweep during inference */
+@keyframes optical-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(340%);
+    opacity: 0;
+  }
+}
+
+.optical-scan-beam {
+  animation: optical-scan 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* Clinical scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c2d0d6 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #c2d0d6;
+  border-radius: 3px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #8fa4ad;
+}
+
+/* Native dialog backdrop */
+dialog.clinical-dialog::backdrop {
+  background-color: rgba(9, 32, 38, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

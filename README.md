@@ -48,10 +48,11 @@ Buka browser di `http://localhost:5173`.
 ---
 
 ## Panduan Penggunaan Aplikasi
-1. Pilih tab **Sel Tunggal** atau **Multi-Sel (Smear)** pada panel kiri atas.
-2. Seret/pilih citra sel darah (`.png`, `.jpg`, `.jpeg`, `.webp` maks. 5 MB) **atau** klik tombol **Coba cepat dengan sampel**.
-3. Klik tombol **Run Detection / Run Multi-Cell Analysis**.
-   - *Catatan:* Jika server cloud sedang dalam mode hemat (*sleep*), permintaan pertama membutuhkan ~30–60 detik untuk membangunkan server.
-4. Periksa hasil klasifikasi, tingkat parasitemia, serta area fokus model pada **Grad-CAM Inspector** di panel kanan.
+1. Pada beranda (`#beranda`), jelajahi pratinjau spesimen referensi atau klik **Buka Ruang Skrining** (`#skrining`).
+2. Pilih mode **Sel Tunggal** atau **Apusan Multi-Sel** pada bilah atas.
+3. Seret/pilih citra sel darah (`.png`, `.jpg`, `.jpeg`, `.webp` maks. 5 MB) **atau** pilih **Spesimen Referensi** di panel kiri.
+4. Klik **Analisis Sel Tunggal** / **Analisis Apusan Multi-Sel**.
+   - *Catatan:* Jika server cloud sedang dalam mode tidur, permintaan pertama membutuhkan ~30–60 detik untuk bangun (tersedia tombol **Bangunkan** dan **Coba Analisis Lagi**).
+5. Periksa hasil klasifikasi, tingkat parasitemia, serta peta fokus pada **Inspektor Optik Grad-CAM** (`Bandingkan`, `Lapisan`, `Berdampingan`, `Citra Asli`) dan unduh hasil PNG/JPG/JSON.
 
 > **Disclaimer Medis:** Aplikasi ini adalah prototipe riset dan edukasi, bukan pengganti diagnosis laboratorium atau tenaga medis profesional.

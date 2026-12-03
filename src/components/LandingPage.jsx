@@ -1,212 +1,258 @@
+import { useCallback, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import OpticalFieldCanvas from './OpticalFieldCanvas.jsx';
 import OpticalSpecimenStage from './OpticalSpecimenStage.jsx';
+import ScrollOpticalStory from './ScrollOpticalStory.jsx';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 
+function updateRowSheen(e, reduced) {
+  if (reduced || e.pointerType !== 'mouse') return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--sheen-x', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--sheen-y', `${e.clientY - rect.top}px`);
+}
+
 export default function LandingPage({ onEnterWorkspace, onLaunchSpecimen }) {
   const reduced = useReducedMotion();
+  const hudCoordRef = useRef(null);
+
+  const handleCoordinateChange = useCallback((text) => {
+    if (!hudCoordRef.current) return;
+    hudCoordRef.current.textContent = text || '1000× OIL · GIEMSA · LOUPE 2.5×';
+  }, []);
 
   return (
     <div className="flex flex-col">
-      {/* Band A: Full-Viewport Dark Optical Chamber Hero */}
-      <section className="deep-optical-surface surface-deep relative flex min-h-[calc(100vh-64px)] flex-col justify-between overflow-x-clip text-[#F7F9FA]">
-        <div
-          aria-hidden="true"
-          className="hero-film-grain pointer-events-none absolute inset-0"
-        />
+      {/* ACT I: Full-Bleed 100svh Obsidian Optical Monolith Hero */}
+      <section className="obsidian-chamber relative flex min-h-[calc(100svh-64px)] flex-col justify-between overflow-x-clip px-4 pb-6 pt-8 text-[#FAFAF8] sm:px-8 sm:pb-8 sm:pt-10">
+        <OpticalFieldCanvas />
+        <div aria-hidden="true" className="film-grain pointer-events-none absolute inset-0" />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 pb-8 pt-10 sm:px-6 sm:pb-12 sm:pt-14">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[0.94fr_1.06fr] lg:gap-12">
-            <motion.div
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
-              className="min-w-0"
-            >
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9CC2CC]">
-                PARASIGHT · MIKROSKOPI MALARIA
-              </p>
-
-              <h1 className="mt-5 font-display text-5xl font-bold leading-[0.98] tracking-[-0.04em] text-white sm:text-7xl lg:text-[5.5rem]">
-                Lihat yang tersembunyi.
-              </h1>
-
-              <p className="mt-6 max-w-[38ch] text-base leading-relaxed text-[#B8D4DC] sm:text-lg">
-                Klasifikasi sel darah dan peta fokus Grad-CAM, dalam satu lensa.
-              </p>
-
-              <div className="mt-9 flex flex-wrap items-center gap-5">
-                <button
-                  type="button"
-                  onClick={onEnterWorkspace}
-                  className="lux-cta group"
-                >
-                  <span>Mulai Skrining</span>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onLaunchSpecimen('smear', 'sample-smear')}
-                  className="group inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-[#7DD3FC] transition-colors duration-150 hover:text-white sm:min-h-[40px]"
-                >
-                  <span>Coba apusan</span>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                </button>
-              </div>
-            </motion.div>
-
-            <OpticalSpecimenStage variant="dark" onLaunchSpecimen={onLaunchSpecimen} />
-          </div>
+        {/* Subtle 4-Corner Leica Viewfinder Brackets (Desktop) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-6 hidden lg:block">
+          <span className="absolute left-0 top-0 h-4 w-4 border-l border-t border-white/20" />
+          <span className="absolute right-0 top-0 h-4 w-4 border-r border-t border-white/20" />
+          <span className="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-white/20" />
+          <span className="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-white/20" />
         </div>
 
-        {/* Minimal Hero Footer: Metrics Strip & Quiet Scroll Cue */}
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-white/10 px-4 py-5 sm:px-6">
-          <p className="tabular-metric font-mono text-xs text-[#9CC2CC]">
-            94,57% validasi · MobileNetV2 · Grad-CAM · Watershed
+        {/* Center Monolith Stage */}
+        <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center text-center">
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            // OVERRIDE: canonical motion limit -> 380ms hero choreography [craft tier §5]
+            transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
+            className="flex flex-col items-center"
+          >
+            <h1 className="font-serif text-5xl font-normal leading-[0.94] tracking-[-0.025em] text-[#FAFAF8] sm:text-7xl lg:text-[5.5rem]">
+              Di bawah lensa.
+            </h1>
+
+            <p className="mt-3 max-w-[30ch] text-sm font-normal text-[#9096A0] sm:max-w-none sm:text-base">
+              Skrining mikroskopis malaria &amp; peta fokus{' '}
+              <span className="whitespace-nowrap">Grad-CAM.</span>
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={reduced ? false : { opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            // OVERRIDE: canonical motion limit -> 380ms hero choreography [craft tier §5]
+            transition={{ duration: 0.38, delay: reduced ? 0 : 0.06, ease: EASE_OUT_EXPO }}
+            className="mt-6 sm:mt-8"
+          >
+            <OpticalSpecimenStage onCoordinateChange={handleCoordinateChange} />
+          </motion.div>
+
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, delay: reduced ? 0 : 0.14, ease: EASE_OUT_EXPO }}
+            className="mt-6 flex flex-wrap items-center justify-center gap-4 sm:mt-7"
+          >
+            <button type="button" onClick={onEnterWorkspace} className="btn-ivory group">
+              <span>Masuk Laboratorium</span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onLaunchSpecimen('smear', 'sample-smear')}
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.14] px-5 text-sm font-medium text-[#E4E7EC] transition-colors duration-150 hover:border-white/35 hover:text-white sm:min-h-[42px]"
+            >
+              <span>Uji apusan tipis</span>
+            </button>
+          </motion.div>
+        </div>
+
+        {/* Quiet Edge Telemetry Strip */}
+        <div className="relative z-10 mx-auto mt-6 flex w-full max-w-7xl items-center justify-between gap-4 border-t border-white/[0.08] pt-4">
+          <p
+            ref={hudCoordRef}
+            className="tabular-metric font-mono text-[11px] tracking-[0.08em] text-[#9096A0]"
+          >
+            1000× OIL · GIEMSA · LOUPE 2.5×
           </p>
 
           <a
-            href="#cara-kerja"
-            aria-label="Gulir ke pilihan lensa"
-            className="inline-flex items-center gap-2 text-xs text-[#9CC2CC] transition-colors duration-150 hover:text-white"
+            href="#narasi-optik"
+            aria-label="Gulir ke narasi optik"
+            className="inline-flex items-center gap-2 font-mono text-[11px] text-[#9096A0] transition-colors duration-150 hover:text-[#FAFAF8]"
           >
-            <span className="h-5 w-px bg-white/25" aria-hidden="true" />
+            <span className="hidden sm:inline">94,57% · MobileNetV2</span>
             <ChevronDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </a>
         </div>
       </section>
 
-      {/* Band B: Two Modes on Quiet Mineral Paper */}
-      <section
-        id="cara-kerja"
-        className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28"
-      >
-        <motion.div
-          initial={reduced ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-        >
-          <h2 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#0F1D22] sm:text-4xl">
-            Dua lensa.
-          </h2>
+      {/* ACT II: Sticky Scroll-Choreographed Optical Scanner Story */}
+      <ScrollOpticalStory onLaunchSpecimen={onLaunchSpecimen} />
 
-          <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
-            {/* Launcher 1: Single Cell */}
+      {/* ACT III: Warm Museum Alabaster — Architectural Full-Width Lens Lineup & Specs */}
+      <section
+        id="mode-lensa"
+        className="alabaster-surface surface-alabaster w-full py-20 sm:py-28"
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <h2 className="font-serif text-4xl font-normal tracking-[-0.02em] text-[#0A0B0D] sm:text-6xl">
+              Pilih lensa.
+            </h2>
+            <span className="font-mono text-xs text-[#555B64]">
+              Dua mode analisis klinis
+            </span>
+          </div>
+
+          <div className="mt-10 divide-y divide-[#0A0B0D]/[0.12] border-y border-[#0A0B0D]/[0.12]">
+            {/* Row 01: Single Cell */}
             <button
               type="button"
               onClick={() => onLaunchSpecimen('single', 'sample-parasitized')}
-              className="group flex min-h-[44px] cursor-pointer flex-col items-start rounded-2xl border border-[#0F1D22]/[0.08] bg-white/80 p-6 text-left transition-[border-color,background-color,box-shadow] duration-150 hover:border-[#0E7490]/35 hover:bg-white hover:shadow-lg sm:p-8"
+              onPointerMove={(e) => updateRowSheen(e, reduced)}
+              className="row-sheen group flex w-full cursor-pointer flex-col gap-6 py-8 text-left sm:flex-row sm:items-center sm:justify-between sm:py-10"
             >
-              <div className="flex w-full items-center justify-center py-4">
-                <div className="eyepiece-lens-dark h-44 w-44 overflow-hidden rounded-full transition-[transform,box-shadow] duration-150 group-hover:-translate-y-0.5 sm:h-52 sm:w-52">
+              <div className="relative z-10 flex items-center gap-5 sm:gap-8">
+                <span className="tabular-metric font-mono text-xs text-[#555B64]">01</span>
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[#0A0B0D]/15 bg-[#0A0B0D] p-1.5 shadow-md sm:h-20 sm:w-20">
                   <img
                     src="/samples/parasitized.png"
-                    alt="Spesimen Sel Tunggal Parasitized"
-                    className="aperture-mask h-full w-full object-contain p-5"
+                    alt="Spesimen Sel Tunggal"
+                    className="aperture-mask h-full w-full object-contain"
                   />
+                </div>
+                <div>
+                  <h3 className="font-serif text-3xl font-normal tracking-[-0.02em] text-[#0A0B0D] sm:text-5xl">
+                    Sel Tunggal
+                  </h3>
+                  <p className="mt-1 font-mono text-xs text-[#555B64]">
+                    Grad-CAM · Sigmoid 0,50
+                  </p>
                 </div>
               </div>
 
-              <div className="mt-6 flex w-full items-end justify-between gap-4 border-t border-[#0F1D22]/[0.08] pt-5">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-[#0F1D22]">
-                    Sel Tunggal
-                  </h3>
-                  <p className="mt-1 font-mono text-xs text-[#445860]">
-                    Grad-CAM · Sigmoid
-                  </p>
-                </div>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0 text-[#0E7490] transition-transform duration-150 group-hover:translate-x-1"
+              <span className="relative z-10 inline-flex items-center gap-2 self-end text-sm font-semibold text-[#0A0B0D] sm:self-center">
+                <span>Buka Lensa</span>
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-              </div>
+              </span>
             </button>
 
-            {/* Launcher 2: Multi-Cell Smear */}
+            {/* Row 02: Multi-Cell Smear */}
             <button
               type="button"
               onClick={() => onLaunchSpecimen('smear', 'sample-smear')}
-              className="group flex min-h-[44px] cursor-pointer flex-col items-start rounded-2xl border border-[#0F1D22]/[0.08] bg-white/80 p-6 text-left transition-[border-color,background-color,box-shadow] duration-150 hover:border-[#0E7490]/35 hover:bg-white hover:shadow-lg sm:p-8"
+              onPointerMove={(e) => updateRowSheen(e, reduced)}
+              className="row-sheen group flex w-full cursor-pointer flex-col gap-6 py-8 text-left sm:flex-row sm:items-center sm:justify-between sm:py-10"
             >
-              <div className="flex w-full flex-1 items-center justify-center py-4">
-                <div className="w-full max-w-[300px] overflow-hidden rounded-xl border border-[#0F1D22]/[0.1] bg-white shadow-md transition-[transform,box-shadow] duration-150 group-hover:-translate-y-0.5 group-hover:shadow-xl">
+              <div className="relative z-10 flex items-center gap-5 sm:gap-8">
+                <span className="tabular-metric font-mono text-xs text-[#555B64]">02</span>
+                <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-[#0A0B0D]/15 bg-white shadow-md sm:h-20 sm:w-28">
                   <img
                     src="/samples/smear_sample.jpg"
                     alt="Spesimen Apusan Multi-Sel"
-                    className="aspect-[4/3] w-full object-cover"
+                    className="h-full w-full object-cover"
                   />
+                </div>
+                <div>
+                  <h3 className="font-serif text-3xl font-normal tracking-[-0.02em] text-[#0A0B0D] sm:text-5xl">
+                    Apusan Multi-Sel
+                  </h3>
+                  <p className="mt-1 font-mono text-xs text-[#555B64]">
+                    Watershed · Estimasi Parasitemia
+                  </p>
                 </div>
               </div>
 
-              <div className="mt-6 flex w-full items-end justify-between gap-4 border-t border-[#0F1D22]/[0.08] pt-5">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-[#0F1D22]">
-                    Apusan Multi-Sel
-                  </h3>
-                  <p className="mt-1 font-mono text-xs text-[#445860]">
-                    Watershed · Parasitemia
-                  </p>
-                </div>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0 text-[#0E7490] transition-transform duration-150 group-hover:translate-x-1"
+              <span className="relative z-10 inline-flex items-center gap-2 self-end text-sm font-semibold text-[#0A0B0D] sm:self-center">
+                <span>Buka Lensa</span>
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-              </div>
+              </span>
             </button>
           </div>
-        </motion.div>
+
+          {/* Monumental Typographic Specification Strip */}
+          <div id="spesifikasi" className="mt-20 sm:mt-24">
+            <dl className="grid grid-cols-2 gap-6 sm:gap-8 lg:grid-cols-4">
+              <div className="border-t border-[#0A0B0D]/20 pt-5">
+                <dt className="font-mono text-xs text-[#555B64]">Akurasi validasi</dt>
+                <dd className="tabular-metric mt-2 font-serif text-3xl text-[#0A0B0D] sm:text-5xl">
+                  94,57%
+                </dd>
+              </div>
+              <div className="border-t border-[#0A0B0D]/20 pt-5">
+                <dt className="font-mono text-xs text-[#555B64]">Klasifikasi</dt>
+                <dd className="mt-2 font-serif text-2xl text-[#0A0B0D] sm:text-4xl">
+                  MobileNetV2
+                </dd>
+              </div>
+              <div className="border-t border-[#0A0B0D]/20 pt-5">
+                <dt className="font-mono text-xs text-[#555B64]">Explainability</dt>
+                <dd className="mt-2 font-serif text-2xl text-[#0A0B0D] sm:text-4xl">
+                  Grad-CAM
+                </dd>
+              </div>
+              <div className="border-t border-[#0A0B0D]/20 pt-5">
+                <dt className="font-mono text-xs text-[#555B64]">Segmentasi</dt>
+                <dd className="mt-2 font-serif text-2xl text-[#0A0B0D] sm:text-4xl">
+                  Watershed
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
       </section>
 
-      {/* Band C: Minimal Hairline Specification Ledger */}
-      <section
-        id="spesifikasi"
-        className="mx-auto w-full max-w-4xl px-4 pb-24 pt-4 sm:px-6 lg:pb-28"
-      >
-        <motion.div
-          initial={reduced ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-        >
-          <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#0F1D22]">
-            Spesifikasi
+      {/* ACT IV: Quiet Obsidian Closing Portal */}
+      <section className="obsidian-chamber relative border-t border-white/[0.08] px-4 py-24 text-center text-[#FAFAF8] sm:px-6 sm:py-32">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="font-serif text-4xl font-normal leading-[1.02] tracking-[-0.02em] text-[#FAFAF8] sm:text-6xl">
+            Periksa spesimen Anda.
           </h2>
-
-          <dl className="mt-6 divide-y divide-[#0F1D22]/[0.09] border-y border-[#0F1D22]/[0.09] text-sm">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 py-4">
-              <dt className="text-[#445860]">Klasifikasi</dt>
-              <dd className="font-semibold text-[#0F1D22]">MobileNetV2 (224×224)</dd>
-            </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-2 py-4">
-              <dt className="text-[#445860]">Akurasi validasi</dt>
-              <dd className="tabular-metric font-mono text-sm font-medium text-[#0F1D22]">
-                94,57%
-              </dd>
-            </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-2 py-4">
-              <dt className="text-[#445860]">Explainability</dt>
-              <dd className="font-semibold text-[#0F1D22]">Grad-CAM</dd>
-            </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-2 py-4">
-              <dt className="text-[#445860]">Segmentasi</dt>
-              <dd className="font-semibold text-[#0F1D22]">Marker-Controlled Watershed</dd>
-            </div>
-          </dl>
-        </motion.div>
+          <div className="mt-8 flex justify-center">
+            <button type="button" onClick={onEnterWorkspace} className="btn-ivory group">
+              <span>Masuk Laboratorium</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        </div>
       </section>
     </div>
   );

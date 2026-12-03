@@ -3,21 +3,25 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
-        sans: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+        display: ['"Manrope"', 'system-ui', 'sans-serif'],
+        sans: ['"Manrope"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
-        paper: '#F6F8F9',
-        stage: '#FFFFFF',
-        deep: '#0B252C',
-        wash: '#EAF0F3',
-        hairline: '#DCE4E8',
-        ink: '#0F1D22',
-        muted: '#445860',
-        clinical: {
-          DEFAULT: '#0E7490',
-          hover: '#0A5B71',
+        obsidian: '#050607',
+        graphite: '#0E1013',
+        panel: '#14171C',
+        alabaster: '#F3F2EE',
+        ivory: '#FAFAF8',
+        mist: '#8B9099',
+        crimson: {
+          DEFAULT: '#E11D48',
+          soft: '#FB7185',
+        },
+        bio: {
+          DEFAULT: '#10B981',
+          soft: '#34D399',
         },
       },
     },

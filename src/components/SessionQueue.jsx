@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertTriangle, CheckCircle2, History } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 const SPRING_SMOOTH = { type: 'spring', stiffness: 420, damping: 32 };
 const EASE_OUT = [0.16, 1, 0.3, 1];
@@ -8,20 +8,17 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
   return (
     <div className={`px-5 pb-6 pt-3 sm:px-6 ${className}`}>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#516670]">
-          <History className="h-3.5 w-3.5 text-[#0E7490]" strokeWidth={1.85} aria-hidden="true" />
-          <span>Riwayat</span>
+        <h2 className="font-mono text-[11px] font-medium text-[#9096A0]">
+          Riwayat sesi
         </h2>
-        <span className="tabular-metric rounded-full bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-[#4A606A] ring-1 ring-[#DCE5EA]">
+        <span className="tabular-metric rounded-full border border-white/12 px-2 py-0.5 font-mono text-[11px] text-[#9096A0]">
           {items.length}
         </span>
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#D3DFE5] bg-white/45 px-3.5 py-4 text-center">
-          <p className="text-xs text-[#607680]">
-            Belum ada.
-          </p>
+        <div className="rounded-xl border border-dashed border-white/[0.1] px-3.5 py-4 text-center">
+          <p className="text-xs text-[#9096A0]">Belum ada analisis.</p>
         </div>
       ) : (
         <ul className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
@@ -44,7 +41,7 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT }}
+                  transition={{ duration: 0.2, ease: EASE_OUT }}
                 >
                   <button
                     type="button"
@@ -54,23 +51,23 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
                   >
                     {active ? (
                       <motion.span
-                        layoutId="atelier-session-active"
+                        layoutId="darkroom-session-active"
                         transition={SPRING_SMOOTH}
-                        className="tactile-card-active absolute inset-0 rounded-xl"
+                        className="graphite-slot-active absolute inset-0 rounded-xl"
                         aria-hidden="true"
                       />
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="tactile-card absolute inset-0 rounded-xl transition-[background-color,border-color,box-shadow] duration-200 group-hover:border-[#BDD0D9] group-hover:bg-white/95"
+                        className="graphite-slot absolute inset-0 rounded-xl"
                       />
                     )}
 
                     <div
-                      className={`relative z-10 h-9 w-9 shrink-0 overflow-hidden transition-transform duration-200 group-hover:translate-x-0.5 ${
+                      className={`relative z-10 h-9 w-9 shrink-0 overflow-hidden ${
                         isSmear
-                          ? 'rounded-lg border border-[#DCE5EA] bg-white shadow-sm'
-                          : 'thumb-aperture rounded-full bg-[#0F1D22] p-0.5'
+                          ? 'rounded-lg border border-white/15 bg-[#050607]'
+                          : 'rounded-full border border-white/15 bg-[#050607] p-0.5'
                       }`}
                     >
                       <img
@@ -81,11 +78,11 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
                       />
                     </div>
 
-                    <div className="relative z-10 min-w-0 flex-1 transition-transform duration-200 group-hover:translate-x-0.5">
-                      <p className="truncate text-xs font-semibold text-[#0F1D22]">{item.name}</p>
-                      <p className="mt-0.5 text-[11px] text-[#5B727C]">
+                    <div className="relative z-10 min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-[#FAFAF8]">{item.name}</p>
+                      <p className="mt-0.5 text-[11px] text-[#9096A0]">
                         {isSmear ? 'Multi-Sel' : 'Sel Tunggal'} ·{' '}
-                        <span className="tabular-metric">
+                        <span className="tabular-metric font-mono">
                           {item.time.toLocaleTimeString('id-ID', {
                             hour: '2-digit',
                             minute: '2-digit',
@@ -95,10 +92,10 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
                     </div>
 
                     <span
-                      className={`relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-metric ring-1 ${
+                      className={`relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium tabular-metric ${
                         isInfected
-                          ? 'bg-[#FFF1F2] text-[#BE123C] ring-[#FECDD3]'
-                          : 'bg-[#ECFDF5] text-[#047857] ring-[#A7F3D0]'
+                          ? 'border-[#FB7185]/35 bg-[#E11D48]/15 text-[#FDA4AF]'
+                          : 'border-[#34D399]/35 bg-[#10B981]/15 text-[#6EE7B7]'
                       }`}
                     >
                       {isInfected ? (

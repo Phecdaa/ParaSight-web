@@ -4,21 +4,21 @@
 
 @layer base {
   :root {
-    color-scheme: light;
-    --bg-paper: #f6f8f9;
-    --bg-stage: #ffffff;
-    --bg-deep: #0b252c;
-    --bg-wash: #eaf0f3;
-    --border-hairline: rgba(15, 29, 34, 0.09);
-    --ink-primary: #0f1d22;
-    --ink-secondary: #445860;
-    --accent-clinical: #0e7490;
-    --accent-hover: #0a5b71;
+    color-scheme: dark;
+    --bg-obsidian: #050607;
+    --bg-graphite: #0d0f12;
+    --bg-panel: #14171c;
+    --bg-alabaster: #f3f2ee;
+    --ink-ivory: #fafaf8;
+    --ink-mist: #9096a0;
+    --ink-obsidian: #0a0b0d;
+    --signal-crimson: #e11d48;
+    --signal-emerald: #10b981;
   }
 
   html {
-    background-color: var(--bg-paper);
-    color: var(--ink-primary);
+    background-color: var(--bg-obsidian);
+    color: var(--ink-ivory);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -27,9 +27,9 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--bg-paper);
-    color: var(--ink-primary);
-    font-family: "Source Sans 3", system-ui, sans-serif;
+    background-color: var(--bg-obsidian);
+    color: var(--ink-ivory);
+    font-family: "Manrope", system-ui, sans-serif;
   }
 
   html,
@@ -38,75 +38,86 @@
   }
 
   ::selection {
-    background-color: rgba(14, 116, 144, 0.16);
-    color: #0f1d22;
+    background-color: rgba(250, 250, 248, 0.22);
+    color: #fafaf8;
+  }
+
+  .surface-alabaster ::selection,
+  .surface-alabaster::selection {
+    background-color: rgba(10, 11, 13, 0.14);
+    color: #0a0b0d;
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent-clinical);
+    outline: 2px solid #fafaf8;
     outline-offset: 2px;
   }
 
-  .surface-deep :focus-visible {
-    outline: 2px solid #7dd3fc;
+  .surface-alabaster :focus-visible {
+    outline: 2px solid #0a0b0d;
     outline-offset: 2px;
   }
 
   :target {
-    scroll-margin-top: 84px;
+    scroll-margin-top: 88px;
   }
 
-  :focus {
-    scroll-margin-top: 84px;
-    scroll-margin-bottom: 48px;
+  /* Precision monochrome range input for optical sliders */
+  input[type='range'].optical-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.16);
+    cursor: pointer;
   }
 
-  input[type='range'] {
-    accent-color: var(--accent-clinical);
+  input[type='range'].optical-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 14px;
+    width: 14px;
+    border-radius: 9999px;
+    background: #fafaf8;
+    border: 2px solid #050607;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+    transition: background-color 150ms ease;
+  }
+
+  input[type='range'].optical-range::-moz-range-thumb {
+    height: 14px;
+    width: 14px;
+    border-radius: 9999px;
+    background: #fafaf8;
+    border: 2px solid #050607;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
   }
 }
 
 @layer components {
-  .btn-clinical {
-    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0E7490] px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,box-shadow,transform] duration-150 hover:bg-[#0A5B71] active:scale-[0.985] active:bg-[#084A5C] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[40px];
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 1px 2px rgba(11, 37, 44, 0.16),
-      0 10px 24px -10px rgba(14, 116, 144, 0.55);
-  }
-
-  .btn-clinical:hover:not(:disabled) {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      0 3px 6px rgba(11, 37, 44, 0.18),
-      0 14px 30px -10px rgba(14, 116, 144, 0.62);
-  }
-
-  .btn-secondary {
-    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#0F1D22]/[0.11] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F1D22] transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-[#0F1D22]/[0.2] hover:bg-[#F2F6F8] active:scale-[0.985] active:bg-[#E7EFF2] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[36px] sm:py-1.5 sm:text-xs;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 1px 2px rgba(15, 29, 34, 0.04);
-  }
-
-  .lux-cta {
-    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#0B252C] transition-[background-color,box-shadow,transform] duration-150 hover:bg-[#F0F7F9] active:scale-[0.985] active:bg-[#E2EFF3] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-[40px];
+  /* Flagship Luminous Ivory CTA (Leica / Apple precision) */
+  .btn-ivory {
+    @apply inline-flex min-h-[44px] select-none cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FAFAF8] px-6 py-2.5 text-sm font-semibold text-[#050607] transition-[background-color,box-shadow,transform] duration-150 hover:bg-white active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[42px];
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 1),
-      0 2px 6px rgba(4, 15, 19, 0.28),
-      0 14px 32px -12px rgba(7, 26, 31, 0.72);
+      0 10px 32px -12px rgba(250, 250, 248, 0.28);
   }
 
-  .lux-cta:hover:not(:disabled) {
+  .btn-ivory:hover:not(:disabled) {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 1),
-      0 4px 10px rgba(4, 15, 19, 0.34),
-      0 18px 38px -12px rgba(125, 211, 252, 0.26);
+      0 14px 38px -10px rgba(250, 250, 248, 0.36);
   }
 
-  .header-dark {
-    background-color: #071a1f;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  /* Machined dark instrument secondary button */
+  .btn-instrument {
+    @apply inline-flex min-h-[44px] select-none cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/[0.11] bg-[#12151A] px-3.5 py-2 text-xs font-medium text-[#E4E7EC] transition-[background-color,border-color,color] duration-150 hover:border-white/[0.22] hover:bg-[#1A1E25] hover:text-white active:bg-[#0D0F12] disabled:cursor-not-allowed disabled:opacity-35 sm:min-h-[36px];
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* Obsidian CTA for light Alabaster surfaces */
+  .btn-obsidian {
+    @apply inline-flex min-h-[44px] select-none cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0A0B0D] px-6 py-2.5 text-sm font-semibold text-[#FAFAF8] transition-[background-color,box-shadow,transform] duration-150 hover:bg-[#191C22] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[42px];
   }
 
   .tabular-metric {
@@ -114,168 +125,134 @@
   }
 }
 
-/* Luxury porcelain sidebar surface with fine mineral grain & soft studio lighting */
-.rail-atelier {
-  background-color: #f4f7f9;
+/* Velvet obsidian optical darkroom with soft overhead dome */
+.obsidian-chamber {
+  background-color: #050607;
   background-image:
-    radial-gradient(ellipse 120% 45% at 0% 0%, rgba(255, 255, 255, 0.94) 0%, transparent 65%),
-    radial-gradient(ellipse 90% 40% at 100% 100%, rgba(14, 116, 144, 0.055) 0%, transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.036'/%3E%3C/svg%3E");
-  box-shadow: inset -1px 0 0 rgba(15, 29, 34, 0.065);
+    radial-gradient(ellipse 64% 52% at 50% 44%, rgba(255, 255, 255, 0.055) 0%, transparent 66%),
+    radial-gradient(ellipse 42% 32% at 50% 54%, rgba(225, 29, 72, 0.045) 0%, transparent 72%);
 }
 
-/* Tactile floating porcelain cards (resting & active) */
-.tactile-card {
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(15, 29, 34, 0.075);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    0 1px 2px rgba(15, 29, 34, 0.03);
+/* Fine photographic silver-halide grain (subtle, non-distracting) */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
 }
 
-.tactile-card-active {
-  background: #ffffff;
-  border: 1px solid rgba(14, 116, 144, 0.28);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 2px 6px rgba(15, 29, 34, 0.05),
-    0 12px 26px -14px rgba(14, 116, 144, 0.24);
-}
-
-/* Recessed luxury upload dock */
-.upload-dock {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 251, 252, 0.95) 100%);
-  border: 1px solid rgba(15, 29, 34, 0.11);
-  box-shadow:
-    inset 0 2px 5px rgba(15, 29, 34, 0.035),
-    0 1px 0 rgba(255, 255, 255, 0.95);
-}
-
-.upload-dock:hover {
-  border-color: rgba(14, 116, 144, 0.45);
-  background: #ffffff;
-  box-shadow:
-    0 2px 8px rgba(15, 29, 34, 0.045),
-    0 12px 26px -14px rgba(14, 116, 144, 0.2);
-}
-
-.upload-dock-drag {
-  background: #ffffff;
-  border: 1px solid #0e7490;
-  box-shadow:
-    0 0 0 3px rgba(14, 116, 144, 0.14),
-    0 12px 26px -12px rgba(14, 116, 144, 0.26);
-}
-
-/* Soft optical circular thumbnail aperture */
-.thumb-aperture {
-  box-shadow:
-    0 0 0 1px rgba(15, 29, 34, 0.08),
-    0 3px 8px -3px rgba(11, 37, 44, 0.22),
-    inset 0 0 8px rgba(0, 0, 0, 0.35);
-}
-
-/* Archival mineral paper with studio overhead illumination */
-.paper-surface {
-  background-color: #f6f8f9;
+/* Warm museum porcelain alabaster section */
+.alabaster-surface {
+  background-color: #f3f2ee;
+  color: #0a0b0d;
   background-image:
-    radial-gradient(ellipse 80% 42% at 68% -6%, rgba(14, 116, 144, 0.075) 0%, transparent 65%),
-    radial-gradient(ellipse 50% 35% at 8% 12%, rgba(255, 255, 255, 0.9) 0%, transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(255, 255, 255, 0.85) 0%, transparent 68%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
 }
 
-/* Deep anodized optical chamber with soft condenser dome & micro grain */
-.deep-optical-surface {
-  background-color: #071a1f;
-  background-image:
-    radial-gradient(ellipse 68% 52% at 50% 42%, rgba(18, 86, 104, 0.38) 0%, transparent 68%),
-    radial-gradient(ellipse 56% 44% at 84% 84%, rgba(14, 116, 144, 0.18) 0%, transparent 72%),
-    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 28px 28px;
-}
-
-/* Subtle film-grain overlay for the hero only */
-.hero-film-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-
-/* Studio-grade tactile optical housing (replaces stiff flat bordered boxes) */
-.optical-housing {
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdfe 100%);
-  border: 1px solid rgba(15, 29, 34, 0.08);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 1px 2px rgba(11, 37, 44, 0.04),
-    0 10px 28px -12px rgba(11, 37, 44, 0.1),
-    0 32px 68px -28px rgba(11, 37, 44, 0.16);
-}
-
-/* Brightfield optical condenser stage */
-.brightfield-well {
-  background-color: #eef3f6;
-  background-image:
-    radial-gradient(circle at center, rgba(255, 255, 255, 0.98) 18%, rgba(236, 243, 246, 0.92) 66%, rgba(217, 229, 235, 0.96) 100%),
-    linear-gradient(to right, rgba(15, 29, 34, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 29, 34, 0.035) 1px, transparent 1px);
-  background-size: 100% 100%, 26px 26px, 26px 26px;
-  box-shadow:
-    inset 0 2px 10px rgba(11, 37, 44, 0.055),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.75);
-}
-
-/* Optical circular aperture housing for NIH single-cell specimens */
-.eyepiece-lens {
+/* Cursor-tracking matte light sweep on architectural Alabaster rows */
+.row-sheen {
   position: relative;
-  background: radial-gradient(circle at 48% 46%, #132329 0%, #091317 72%, #050b0d 100%);
+  overflow: hidden;
+  transition: background-color 150ms ease;
+}
+
+.row-sheen::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    460px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.24) 42%,
+    transparent 74%
+  );
+  transition: opacity 150ms ease;
+}
+
+.row-sheen:hover::before {
+  opacity: 1;
+}
+
+/* Machined darkroom Leica-inspired circular objective bezel */
+.eyepiece-monolith {
+  position: relative;
+  background: radial-gradient(circle at 50% 48%, #15181e 0%, #090b0e 70%, #040506 100%);
   box-shadow:
-    0 0 0 1px rgba(15, 29, 34, 0.14),
-    0 0 0 7px rgba(255, 255, 255, 0.78),
-    0 0 0 8px rgba(15, 29, 34, 0.06),
-    0 20px 44px -14px rgba(11, 37, 44, 0.34),
-    inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 0 28px rgba(0, 0, 0, 0.72);
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 0 10px rgba(255, 255, 255, 0.025),
+    0 0 0 11px rgba(255, 255, 255, 0.06),
+    0 34px 90px -18px rgba(0, 0, 0, 0.92),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 0 36px rgba(0, 0, 0, 0.85);
+}
+
+.eyepiece-monolith::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 20%, rgba(255, 255, 255, 0.12) 0%, transparent 36%),
+    radial-gradient(circle at center, transparent 60%, rgba(4, 5, 6, 0.88) 98%);
 }
 
 /* Soft circular aperture vignette mask smoothing jagged NIH cutout pixels */
 .aperture-mask {
-  -webkit-mask-image: radial-gradient(circle at center, #000 62%, rgba(0, 0, 0, 0.82) 76%, transparent 94%);
-  mask-image: radial-gradient(circle at center, #000 62%, rgba(0, 0, 0, 0.82) 76%, transparent 94%);
+  -webkit-mask-image: radial-gradient(circle at center, #000 62%, rgba(0, 0, 0, 0.84) 76%, transparent 94%);
+  mask-image: radial-gradient(circle at center, #000 62%, rgba(0, 0, 0, 0.84) 76%, transparent 94%);
 }
 
-/* Subtle specular lens glare arc */
-.eyepiece-lens::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background:
-    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.14) 0%, transparent 40%),
-    radial-gradient(circle at center, transparent 58%, rgba(5, 11, 13, 0.78) 98%);
+/* Recessed darkroom optical inspection stage */
+.darkroom-well {
+  background-color: #090b0e;
+  background-image:
+    radial-gradient(circle at center, rgba(255, 255, 255, 0.038) 0%, transparent 64%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  box-shadow: inset 0 2px 16px rgba(0, 0, 0, 0.55);
 }
 
-/* Dark chamber eyepiece bezel */
-.eyepiece-lens-dark {
-  position: relative;
-  background: radial-gradient(circle at center, #0d1f25 0%, #050d10 100%);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.16),
-    0 0 0 6px rgba(255, 255, 255, 0.04),
-    0 18px 38px -12px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 0 24px rgba(0, 0, 0, 0.7);
+/* Graphite workstation sidebar & panels */
+.graphite-rail {
+  background-color: #0b0d10;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.075);
 }
 
-.eyepiece-lens-dark::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background:
-    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at center, transparent 58%, rgba(4, 11, 14, 0.82) 98%);
+.graphite-slot {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.graphite-slot:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.graphite-slot-active {
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(250, 250, 248, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Recessed upload slot in darkroom rail */
+.darkroom-dropzone {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.darkroom-dropzone:hover {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(250, 250, 248, 0.42);
+}
+
+.darkroom-dropzone-drag {
+  background: rgba(250, 250, 248, 0.07);
+  border: 1px solid #fafaf8;
 }
 
 /* Optical condenser scan sweep during inference */
@@ -297,14 +274,14 @@
 }
 
 .optical-scan-beam {
-  animation: optical-scan 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: optical-scan 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: transform, opacity;
 }
 
-/* Clinical scrollbars */
+/* Subtle darkroom scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #c2d0d6 transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -317,17 +294,17 @@
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #c2d0d6;
+  background-color: rgba(255, 255, 255, 0.18);
   border-radius: 3px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #8fa4ad;
+  background-color: rgba(255, 255, 255, 0.34);
 }
 
-/* Native dialog backdrop */
-dialog.clinical-dialog::backdrop {
-  background-color: rgba(9, 32, 38, 0.6);
+/* Native dialog darkroom backdrop */
+dialog.darkroom-dialog::backdrop {
+  background-color: rgba(3, 4, 5, 0.8);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -13,18 +13,19 @@ import {
 import { toDataUrl } from '../services/api.js';
 import { downloadAnnotatedSmear } from '../utils/export.js';
 import SmearMapViewer, { computeSharpFitWidth } from './SmearMapViewer.jsx';
+import AnimatedNumber from './AnimatedNumber.jsx';
 
 const ZOOM_STEPS = [1, 1.5, 2, 3];
-const PREVIEW_BASE_PX = 216;
+const PREVIEW_BASE_PX = 240;
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 
 function StageReticle() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-4 z-10">
-      <span className="absolute left-0 top-0 h-4 w-4 border-l-[1.5px] border-t-[1.5px] border-[#0F1D22]/20" />
-      <span className="absolute right-0 top-0 h-4 w-4 border-r-[1.5px] border-t-[1.5px] border-[#0F1D22]/20" />
-      <span className="absolute bottom-0 left-0 h-4 w-4 border-b-[1.5px] border-l-[1.5px] border-[#0F1D22]/20" />
-      <span className="absolute bottom-0 right-0 h-4 w-4 border-b-[1.5px] border-r-[1.5px] border-[#0F1D22]/20" />
+      <span className="absolute left-0 top-0 h-4 w-4 border-l border-t border-white/20" />
+      <span className="absolute right-0 top-0 h-4 w-4 border-r border-t border-white/20" />
+      <span className="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-white/20" />
+      <span className="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-white/20" />
     </div>
   );
 }
@@ -53,13 +54,13 @@ export default function ResultPanel({
   const canZoomOut = zoomIdx > 0;
   const canZoomIn = zoomIdx < ZOOM_STEPS.length - 1;
 
-  // Compact Pre-Analysis Optical Stage
+  // Pre-Analysis Darkroom Optical Stage
   if (!item) {
     const previewSize = Math.round(PREVIEW_BASE_PX * zoom);
 
     return (
       <div
-        className="flex flex-1 flex-col bg-white"
+        className="flex flex-1 flex-col bg-[#0D0F12]"
         onDragOver={(e) => {
           e.preventDefault();
           setStageDrag(true);
@@ -71,25 +72,25 @@ export default function ResultPanel({
           onDropFile?.(e.dataTransfer.files?.[0]);
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE4E8] px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0B0D10] px-4 py-3 sm:px-6">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#0F1D22]">
+            <p className="truncate text-sm font-medium text-[#FAFAF8]">
               {stagePreview ? stagePreview.name : 'Lensa Optik'}
             </p>
           </div>
 
-          <div className="inline-flex items-center rounded-md border border-[#DCE4E8] bg-[#F7F9FA] p-0.5">
+          <div className="inline-flex items-center rounded-lg border border-white/[0.11] bg-[#12151A] p-0.5">
             <button
               type="button"
               disabled={!canZoomOut}
               onClick={() => canZoomOut && setZoom(ZOOM_STEPS[zoomIdx - 1])}
               aria-label="Perkecil pratinjau spesimen"
               title="Perkecil"
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded text-[#445860] transition-colors duration-150 hover:bg-white hover:text-[#0F1D22] disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:w-8"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded text-[#9096A0] transition-colors duration-150 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 sm:h-8 sm:w-8"
             >
               <ZoomOut className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
             </button>
-            <span className="tabular-metric min-w-[2.75rem] text-center text-xs font-semibold text-[#0F1D22]">
+            <span className="tabular-metric min-w-[2.75rem] text-center font-mono text-xs font-medium text-[#FAFAF8]">
               {zoom}×
             </span>
             <button
@@ -98,7 +99,7 @@ export default function ResultPanel({
               onClick={() => canZoomIn && setZoom(ZOOM_STEPS[zoomIdx + 1])}
               aria-label="Perbesar pratinjau spesimen"
               title="Perbesar"
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded text-[#445860] transition-colors duration-150 hover:bg-white hover:text-[#0F1D22] disabled:cursor-not-allowed disabled:opacity-35 sm:h-8 sm:w-8"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded text-[#9096A0] transition-colors duration-150 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 sm:h-8 sm:w-8"
             >
               <ZoomIn className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
             </button>
@@ -108,7 +109,7 @@ export default function ResultPanel({
                 onClick={() => setZoom(1)}
                 aria-label="Atur ulang zoom"
                 title="Reset zoom"
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded text-[#445860] transition-colors duration-150 hover:bg-white hover:text-[#0F1D22] sm:h-8 sm:w-8"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded text-[#9096A0] transition-colors duration-150 hover:bg-white/10 hover:text-white sm:h-8 sm:w-8"
               >
                 <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
               </button>
@@ -117,19 +118,19 @@ export default function ResultPanel({
         </div>
 
         <div
-          className={`brightfield-well relative flex min-h-[260px] flex-1 flex-col items-center justify-center overflow-auto p-5 transition-colors duration-150 sm:min-h-[400px] sm:p-8 ${
-            stageDrag ? 'ring-2 ring-inset ring-[#0E7490]' : ''
+          className={`darkroom-well relative flex min-h-[300px] flex-1 flex-col items-center justify-center overflow-auto p-6 transition-colors duration-150 sm:min-h-[440px] sm:p-10 ${
+            stageDrag ? 'ring-2 ring-inset ring-[#FAFAF8]' : ''
           }`}
         >
           <StageReticle />
 
           {stageDrag && (
-            <div className="pointer-events-none absolute inset-4 z-20 flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#0E7490] bg-white/95 text-center">
-              <Upload className="h-7 w-7 text-[#0E7490]" strokeWidth={1.85} aria-hidden="true" />
-              <p className="mt-2 font-display text-sm font-bold text-[#0F1D22]">
+            <div className="pointer-events-none absolute inset-4 z-20 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#FAFAF8] bg-[#050607]/95 text-center">
+              <Upload className="h-7 w-7 text-[#FAFAF8]" strokeWidth={1.75} aria-hidden="true" />
+              <p className="mt-2 font-serif text-xl text-[#FAFAF8]">
                 Lepaskan citra pada lensa
               </p>
-              <p className="mt-0.5 text-xs text-[#445860]">PNG, JPG, JPEG, WEBP (maks. 5 MB)</p>
+              <p className="mt-0.5 font-mono text-xs text-[#9096A0]">PNG · JPG · WEBP · 5 MB</p>
             </div>
           )}
 
@@ -141,7 +142,7 @@ export default function ResultPanel({
                   initial={
                     reduced
                       ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.95, filter: 'blur(5px)' }
+                      : { opacity: 0, scale: 0.95, filter: 'blur(6px)' }
                   }
                   animate={
                     reduced
@@ -158,7 +159,7 @@ export default function ResultPanel({
                 >
                   {mode === 'smear' ? (
                     <div
-                      className="relative overflow-hidden rounded-lg border border-[#0F1D22]/[0.1] bg-white shadow-lg transition-[width] duration-200 ease-out"
+                      className="relative overflow-hidden rounded-xl border border-white/20 bg-white shadow-2xl transition-[width] duration-200 ease-out"
                       style={{
                         width: `${Math.round(
                           (naturalSize
@@ -182,13 +183,13 @@ export default function ResultPanel({
                       {loading && (
                         <div
                           aria-hidden="true"
-                          className="optical-scan-beam pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-[#0E7490]/30 to-transparent"
+                          className="optical-scan-beam pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-white/40 to-transparent"
                         />
                       )}
                     </div>
                   ) : (
                     <div
-                      className="eyepiece-lens relative shrink-0 overflow-hidden rounded-full transition-[width,height] duration-200 ease-out"
+                      className="eyepiece-monolith relative shrink-0 overflow-hidden rounded-full transition-[width,height] duration-200 ease-out"
                       style={{
                         width: `${previewSize}px`,
                         height: `${previewSize}px`,
@@ -202,7 +203,7 @@ export default function ResultPanel({
                       {loading && (
                         <div
                           aria-hidden="true"
-                          className="optical-scan-beam pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-[#7DD3FC]/35 to-transparent"
+                          className="optical-scan-beam pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-[#FB7185]/40 to-transparent"
                         />
                       )}
                     </div>
@@ -211,8 +212,8 @@ export default function ResultPanel({
               </AnimatePresence>
 
               {loading && (
-                <div className="mt-5 inline-flex items-center gap-2 rounded-md border border-[#FDE68A] bg-[#FEF3C7] px-3.5 py-2 text-xs font-semibold text-[#92400E] shadow-sm">
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#B45309]" strokeWidth={2} aria-hidden="true" />
+                <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#050607] px-4 py-2 text-xs font-medium text-[#FAFAF8]">
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#FB7185]" strokeWidth={2} aria-hidden="true" />
                   <span className="tabular-metric font-mono">
                     {elapsedSeconds >= 5
                       ? `Server bangun… ${elapsedSeconds} dtk`
@@ -226,8 +227,9 @@ export default function ResultPanel({
           )}
         </div>
 
-        <div className="flex items-center justify-end border-t border-[#DCE4E8] bg-[#FAFDFE] px-4 py-2 text-xs text-[#445860] sm:px-6">
-          <span className="tabular-metric font-mono font-medium">Zoom {zoom.toFixed(1)}×</span>
+        <div className="flex items-center justify-between border-t border-white/[0.08] bg-[#0B0D10] px-4 py-2 font-mono text-[11px] text-[#9096A0] sm:px-6">
+          <span>{stagePreview?.meta || 'Siap memindai'}</span>
+          <span className="tabular-metric">Zoom {zoom.toFixed(1)}×</span>
         </div>
       </div>
     );
@@ -252,14 +254,20 @@ export default function ResultPanel({
     const annotatedUrl = toDataUrl(annotated_image_base64, 'image/jpeg');
 
     return (
-      <div className="bg-white">
+      <motion.div
+        key={item.id}
+        initial={reduced ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+        className="bg-[#0D0F12]"
+      >
         {/* Verdict Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE4E8] px-4 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] px-4 py-5 sm:px-6">
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-[#445860]">
+            <p className="truncate font-mono text-xs text-[#9096A0]">
               Apusan Multi-Sel · {item.name}
             </p>
-            <h2 className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[#0F1D22] sm:text-3xl">
+            <h2 className="mt-1 font-serif text-3xl font-normal tracking-[-0.015em] text-[#FAFAF8] sm:text-4xl">
               {total_cells === 0
                 ? 'Tidak ada sel terdeteksi'
                 : hasParasite
@@ -269,53 +277,65 @@ export default function ResultPanel({
           </div>
 
           <span
-            className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold tabular-metric ${
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium tabular-metric ${
               total_cells === 0
-                ? 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]'
+                ? 'border-amber-400/30 bg-amber-400/10 text-amber-200'
                 : hasParasite
-                  ? 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]'
-                  : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                  ? 'border-[#FB7185]/35 bg-[#E11D48]/15 text-[#FDA4AF]'
+                  : 'border-[#34D399]/35 bg-[#10B981]/15 text-[#6EE7B7]'
             }`}
           >
             {total_cells === 0 ? (
-              <Info className="h-4 w-4 shrink-0 text-[#B45309]" strokeWidth={2} aria-hidden="true" />
+              <Info className="h-3.5 w-3.5 shrink-0 text-amber-300" strokeWidth={2} aria-hidden="true" />
             ) : hasParasite ? (
-              <AlertTriangle className="h-4 w-4 shrink-0 text-[#BE123C]" strokeWidth={2} aria-hidden="true" />
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FB7185]" strokeWidth={2} aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#047857]" strokeWidth={2} aria-hidden="true" />
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#34D399]" strokeWidth={2} aria-hidden="true" />
             )}
             <span>
-              {total_cells === 0
-                ? '0 Sel Terdeteksi'
-                : `Parasitemia ${Number(parasitemia_rate).toFixed(1)}%`}
+              {total_cells === 0 ? (
+                '0 Sel Terdeteksi'
+              ) : (
+                <>
+                  Parasitemia{' '}
+                  <AnimatedNumber value={parasitemia_rate} decimals={1} suffix="%" duration={0.34} />
+                </>
+              )}
             </span>
           </span>
         </div>
 
-        {/* Open Hairline Metric Strip */}
-        <dl className="grid grid-cols-2 divide-y divide-[#DCE4E8] border-b border-[#DCE4E8] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          <MetricReadout label="Total Sel" value={total_cells} />
+        {/* Hairline Metric Strip */}
+        <dl className="grid grid-cols-2 divide-y divide-white/[0.08] border-b border-white/[0.08] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <MetricReadout
+            label="Total Sel"
+            value={<AnimatedNumber value={total_cells} duration={0.32} />}
+          />
           <MetricReadout
             label="Parasitized"
-            value={parasitized_count}
-            tone={parasitized_count > 0 ? 'text-[#BE123C]' : 'text-[#0F1D22]'}
+            value={<AnimatedNumber value={parasitized_count} duration={0.34} />}
+            tone={parasitized_count > 0 ? 'text-[#FB7185]' : 'text-[#FAFAF8]'}
           />
-          <MetricReadout label="Uninfected" value={uninfected_count} tone="text-[#047857]" />
+          <MetricReadout
+            label="Uninfected"
+            value={<AnimatedNumber value={uninfected_count} duration={0.34} />}
+            tone="text-[#34D399]"
+          />
           <MetricReadout
             label="Parasitemia"
-            value={`${Number(parasitemia_rate).toFixed(1)}%`}
-            tone={hasParasite ? 'text-[#BE123C]' : 'text-[#0F1D22]'}
+            value={<AnimatedNumber value={parasitemia_rate} decimals={1} suffix="%" duration={0.36} />}
+            tone={hasParasite ? 'text-[#FB7185]' : 'text-[#FAFAF8]'}
           />
         </dl>
 
         {message && (
-          <div className="flex items-start gap-2 border-b border-[#DCE4E8] bg-[#FEF3C7] px-4 py-2.5 text-xs text-[#92400E] sm:px-6">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" strokeWidth={1.85} aria-hidden="true" />
+          <div className="flex items-start gap-2 border-b border-white/[0.08] bg-amber-400/10 px-4 py-2.5 text-xs text-amber-200 sm:px-6">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" strokeWidth={1.85} aria-hidden="true" />
             <span>{message}</span>
           </div>
         )}
 
-        {/* Annotated Smear Map (Sharp Fit + Drag-to-Pan + Fullscreen Lightbox) */}
+        {/* Annotated Smear Map */}
         {annotatedUrl && (
           <SmearMapViewer
             item={item}
@@ -328,7 +348,7 @@ export default function ResultPanel({
             onDownload={() => downloadAnnotatedSmear(item)}
           />
         )}
-      </div>
+      </motion.div>
     );
   }
 
@@ -339,96 +359,105 @@ export default function ResultPanel({
   const thresholdPct = Math.min(100, Math.max(0, Number(threshold) * 100));
 
   return (
-    <div className="bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCE4E8] px-4 py-4 sm:px-6">
+    <motion.div
+      key={item.id}
+      initial={reduced ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+      className="bg-[#0D0F12]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] px-4 py-5 sm:px-6">
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-[#445860]">
+          <p className="truncate font-mono text-xs text-[#9096A0]">
             Sel Tunggal · {item.name}
           </p>
-          <h2 className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[#0F1D22] sm:text-3xl">
+          <h2 className="mt-1 font-serif text-3xl font-normal tracking-[-0.015em] text-[#FAFAF8] sm:text-4xl">
             {isInfected ? 'Terdeteksi Parasit Malaria' : 'Tidak Terinfeksi Parasit'}
           </h2>
         </div>
 
         <span
-          className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+          className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium ${
             isInfected
-              ? 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]'
-              : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+              ? 'border-[#FB7185]/35 bg-[#E11D48]/15 text-[#FDA4AF]'
+              : 'border-[#34D399]/35 bg-[#10B981]/15 text-[#6EE7B7]'
           }`}
         >
           {isInfected ? (
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[#BE123C]" strokeWidth={2} aria-hidden="true" />
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FB7185]" strokeWidth={2} aria-hidden="true" />
           ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#047857]" strokeWidth={2} aria-hidden="true" />
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#34D399]" strokeWidth={2} aria-hidden="true" />
           )}
           <span>{prediction}</span>
         </span>
       </div>
 
-      {/* Open Hairline Metric Strip + Calibrated Sigmoid Axis */}
-      <div className="grid grid-cols-1 divide-y divide-[#DCE4E8] border-b border-[#DCE4E8] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:divide-x xl:divide-y-0">
-        <dl className="grid grid-cols-3 divide-x divide-[#DCE4E8]">
+      {/* Hairline Metric Strip + Calibrated Sigmoid Axis */}
+      <div className="grid grid-cols-1 divide-y divide-white/[0.08] border-b border-white/[0.08] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:divide-x xl:divide-y-0">
+        <dl className="grid grid-cols-3 divide-x divide-white/[0.08]">
           <MetricReadout
             label="Keyakinan"
-            value={`${Number(confidence).toFixed(1)}%`}
-            tone={isInfected ? 'text-[#BE123C]' : 'text-[#047857]'}
+            value={<AnimatedNumber value={confidence} decimals={1} suffix="%" duration={0.34} />}
+            tone={isInfected ? 'text-[#FB7185]' : 'text-[#34D399]'}
           />
-          <MetricReadout label="Raw Sigmoid" value={Number(raw_sigmoid).toFixed(3)} />
+          <MetricReadout
+            label="Raw Sigmoid"
+            value={<AnimatedNumber value={raw_sigmoid} decimals={3} duration={0.34} />}
+          />
           <MetricReadout label="Ambang Batas" value={Number(threshold).toFixed(2)} />
         </dl>
 
-        <div className="flex flex-col justify-center px-4 py-3.5 sm:px-6">
+        <div className="flex flex-col justify-center px-4 py-4 sm:px-6">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#0F1D22]">Sumbu Keputusan Sigmoid</span>
-            <span className="tabular-metric font-semibold text-[#445860]">
+            <span className="font-medium text-[#FAFAF8]">Sumbu Keputusan Sigmoid</span>
+            <span className="tabular-metric font-mono text-[#9096A0]">
               {Number(raw_sigmoid).toFixed(3)} {raw_sigmoid < threshold ? '<' : '≥'}{' '}
               {Number(threshold).toFixed(2)}
             </span>
           </div>
 
-          <div className="relative mt-2.5 h-2.5 w-full rounded-full bg-[#EBF1F4]">
+          <div className="relative mt-3 h-2 w-full rounded-full bg-white/10">
             <div
-              className="absolute inset-y-0 left-0 rounded-l-full bg-[#FECDD3]"
+              className="absolute inset-y-0 left-0 rounded-l-full bg-[#E11D48]/45"
               style={{ width: `${thresholdPct}%` }}
             />
             <div
-              className="absolute inset-y-0 right-0 rounded-r-full bg-[#A7F3D0]"
+              className="absolute inset-y-0 right-0 rounded-r-full bg-[#10B981]/45"
               style={{ left: `${thresholdPct}%` }}
             />
             <span
               aria-hidden="true"
-              className="absolute -top-1 h-[18px] w-0.5 bg-[#0F1D22]"
+              className="absolute -top-1 h-4 w-px bg-[#FAFAF8]"
               style={{ left: `${thresholdPct}%` }}
               title={`Ambang Batas ${Number(threshold).toFixed(2)}`}
             />
             <motion.span
               aria-hidden="true"
-              initial={{ left: `${thresholdPct}%` }}
+              initial={reduced ? false : { left: `${thresholdPct}%` }}
               animate={{ left: `${markerPct}%` }}
-              transition={{ type: 'spring', stiffness: 240, damping: 24 }}
-              className={`absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ${
-                isInfected ? 'bg-[#BE123C]' : 'bg-[#047857]'
+              transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 240, damping: 24 }}
+              className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#050607] shadow ${
+                isInfected ? 'bg-[#FB7185]' : 'bg-[#34D399]'
               }`}
             />
           </div>
 
-          <div className="tabular-metric mt-1.5 flex items-center justify-between text-[11px] font-semibold text-[#445860]">
+          <div className="tabular-metric mt-2 flex items-center justify-between font-mono text-[10px] text-[#9096A0]">
             <span>0.00 Parasitized</span>
             <span>Ambang {Number(threshold).toFixed(2)}</span>
             <span>1.00 Uninfected</span>
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-function MetricReadout({ label, value, tone = 'text-[#0F1D22]' }) {
+function MetricReadout({ label, value, tone = 'text-[#FAFAF8]' }) {
   return (
-    <div className="px-4 py-3 sm:px-6">
-      <dt className="text-xs text-[#445860]">{label}</dt>
-      <dd className={`tabular-metric mt-1 font-display text-xl font-bold sm:text-2xl ${tone}`}>
+    <div className="px-4 py-3.5 sm:px-6">
+      <dt className="font-mono text-[11px] text-[#9096A0]">{label}</dt>
+      <dd className={`tabular-metric mt-1 font-serif text-3xl font-normal sm:text-4xl ${tone}`}>
         {value}
       </dd>
     </div>

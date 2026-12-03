@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { getHealth, predict } from './services/api.js';
 import Header from './components/Header.jsx';
 import LandingPage from './components/LandingPage.jsx';
@@ -22,7 +22,7 @@ export const SPECIMEN_SAMPLES = {
     {
       id: 'sample-uninfected',
       label: 'Eritrosit Uninfected',
-      meta: 'Sitoplasma eritrosit bersih',
+      meta: 'Sitoplasma bersih',
       filename: 'uninfected.png',
       url: '/samples/uninfected.png',
       tag: 'Referensi Negatif',
@@ -32,7 +32,7 @@ export const SPECIMEN_SAMPLES = {
     {
       id: 'sample-smear',
       label: 'Apusan Darah Tipis',
-      meta: 'Mikrograf monolayer · 507×397 px',
+      meta: 'Monolayer · 507×397 px',
       filename: 'smear_sample.jpg',
       url: '/samples/smear_sample.jpg',
       tag: 'Referensi Apusan',
@@ -49,6 +49,7 @@ function getViewFromHash() {
 }
 
 export default function App() {
+  const reduced = useReducedMotion();
   const [activeView, setActiveView] = useState(getViewFromHash);
   const [health, setHealth] = useState({ state: 'checking' });
   const [mode, setMode] = useState('single');
@@ -114,7 +115,7 @@ export default function App() {
     }
   }, []);
 
-  // Background health warm-up on mount (starts even on Landing)
+  // Background health warm-up on mount
   useEffect(() => {
     let cancelled = false;
     let attempts = 0;
@@ -154,16 +155,16 @@ export default function App() {
       window.location.hash = targetHash;
     }
     setActiveView(view);
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   }, []);
 
   const scrollMobileToStage = useCallback(() => {
     if (typeof window === 'undefined' || window.innerWidth >= 1024) return;
     const stageEl = document.getElementById('optical-stage');
     if (!stageEl) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    stageEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    stageEl.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
   }, []);
 
   const pickDefaultCell = (result) => {
@@ -342,10 +343,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="paper-surface flex min-h-screen flex-col text-[#0F1D22]">
+      <div className="flex min-h-screen flex-col bg-[#050607] text-[#FAFAF8]">
         <a
           href={activeView === 'workspace' ? '#optical-stage' : '#main-content'}
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[#0E7490] focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-[#FAFAF8] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#050607]"
         >
           {activeView === 'workspace' ? 'Langsung ke ruang mikroskop' : 'Langsung ke konten utama'}
         </a>
@@ -366,10 +367,10 @@ export default function App() {
             <motion.main
               key="landing"
               id="main-content"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              initial={reduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduced ? undefined : { opacity: 0 }}
+              transition={{ duration: reduced ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
               className="flex-1"
             >
               <LandingPage
@@ -381,11 +382,11 @@ export default function App() {
             <motion.main
               key="workspace"
               id="main-content"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="grid flex-1 grid-cols-1 lg:grid-cols-[336px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
+              initial={reduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduced ? undefined : { opacity: 0 }}
+              transition={{ duration: reduced ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="grid flex-1 grid-cols-1 bg-[#090B0E] lg:grid-cols-[324px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
             >
               <UploadPanel
                 mode={mode}
@@ -404,14 +405,14 @@ export default function App() {
                 error={error}
                 sleeping={health.state === 'down'}
                 onWakeServer={checkHealth}
-                className="rail-atelier order-1 lg:col-start-1 lg:row-start-1"
+                className="graphite-rail order-1 lg:col-start-1 lg:row-start-1"
               />
 
               <section
                 id="optical-stage"
                 aria-label="Ruang mikroskop optik dan inspektor Grad-CAM"
                 aria-live="polite"
-                className="order-2 flex min-w-0 flex-1 scroll-mt-4 flex-col bg-white lg:col-start-2 lg:row-span-2 lg:row-start-1"
+                className="order-2 flex min-w-0 flex-1 scroll-mt-4 flex-col bg-[#0D0F12] lg:col-start-2 lg:row-span-2 lg:row-start-1"
               >
                 <ResultPanel
                   mode={mode}
@@ -424,7 +425,7 @@ export default function App() {
                   onDropFile={handleStageFile}
                 />
                 {active && (
-                  <div className="border-t border-[#E3ECEF]">
+                  <div className="border-t border-white/[0.08]">
                     <GradcamInspector
                       item={active}
                       selectedCellIndex={selectedCellIndex}
@@ -438,7 +439,7 @@ export default function App() {
                 items={items}
                 activeId={activeId}
                 onSelect={handleSelectItem}
-                className="rail-atelier order-3 border-t border-[#E3ECEF]/80 lg:col-start-1 lg:row-start-2 lg:border-t-0"
+                className="graphite-rail order-3 border-t border-white/[0.08] lg:col-start-1 lg:row-start-2 lg:border-t-0"
               />
             </motion.main>
           )}

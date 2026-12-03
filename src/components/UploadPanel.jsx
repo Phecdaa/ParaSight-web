@@ -4,7 +4,6 @@ import {
   AlertCircle,
   Check,
   Clock,
-  FlaskConical,
   ImagePlus,
   Loader2,
   Play,
@@ -47,12 +46,9 @@ export default function UploadPanel({
     <div className={`space-y-6 px-5 pb-4 pt-5 sm:px-6 sm:pt-6 ${className}`}>
       {/* Specimen Reference Cassette */}
       <div>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#516670]">
-            <FlaskConical className="h-3.5 w-3.5 text-[#0E7490]" strokeWidth={1.85} aria-hidden="true" />
-            <span>Spesimen</span>
-          </h2>
-        </div>
+        <h2 className="mb-3 font-mono text-[11px] font-medium text-[#9096A0]">
+          Spesimen referensi
+        </h2>
 
         <div className="space-y-2">
           {samples.map((sample) => {
@@ -63,48 +59,50 @@ export default function UploadPanel({
                 type="button"
                 onClick={() => onSelectSample(sample)}
                 aria-pressed={isSelected}
-                className="group relative flex min-h-[56px] w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-transform duration-200"
+                className="group relative flex min-h-[56px] w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left"
               >
                 {isSelected ? (
                   <motion.span
-                    layoutId="atelier-sample-active"
+                    layoutId="darkroom-sample-active"
                     transition={SPRING_SMOOTH}
-                    className="tactile-card-active absolute inset-0 rounded-xl"
+                    className="graphite-slot-active absolute inset-0 rounded-xl"
                     aria-hidden="true"
                   />
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="tactile-card absolute inset-0 rounded-xl transition-[background-color,border-color,box-shadow] duration-200 group-hover:border-[#BDD0D9] group-hover:bg-white/95"
+                    className="graphite-slot absolute inset-0 rounded-xl"
                   />
                 )}
 
                 <div
-                  className={`relative z-10 h-10 w-10 shrink-0 overflow-hidden transition-transform duration-200 group-hover:translate-x-0.5 ${
+                  className={`relative z-10 h-10 w-10 shrink-0 overflow-hidden ${
                     mode === 'single'
-                      ? 'thumb-aperture rounded-full bg-[#0F1D22] p-1'
-                      : 'rounded-lg border border-[#DCE5EA] bg-white shadow-sm'
+                      ? 'rounded-full border border-white/15 bg-[#050607] p-1'
+                      : 'rounded-lg border border-white/15 bg-[#050607]'
                   }`}
                 >
                   <img
                     src={sample.url}
                     alt=""
                     aria-hidden="true"
-                    className="h-full w-full object-contain"
+                    className={`h-full w-full ${mode === 'single' ? 'object-contain' : 'object-cover'}`}
                   />
                 </div>
 
-                <div className="relative z-10 min-w-0 flex-1 transition-transform duration-200 group-hover:translate-x-0.5">
-                  <p className="truncate text-[13px] font-semibold text-[#0F1D22]">{sample.label}</p>
-                  <p className="truncate text-xs text-[#546A73]">{sample.meta}</p>
+                <div className="relative z-10 min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-semibold text-[#FAFAF8]">
+                    {sample.label}
+                  </p>
+                  <p className="truncate text-xs text-[#9096A0]">{sample.meta}</p>
                 </div>
 
                 <span
                   aria-hidden="true"
-                  className={`relative z-10 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
+                  className={`relative z-10 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${
                     isSelected
-                      ? 'bg-[#0E7490] text-white shadow-sm'
-                      : 'border border-[#CEDBE1] bg-white/70 text-transparent'
+                      ? 'bg-[#FAFAF8] text-[#050607]'
+                      : 'border border-white/15 text-transparent'
                   }`}
                 >
                   <Check className="h-3 w-3" strokeWidth={2.5} />
@@ -115,13 +113,11 @@ export default function UploadPanel({
         </div>
       </div>
 
-      {/* Luxury Optical Upload Dock */}
+      {/* Optical Slide Dropzone */}
       <div>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[#516670]">
-            Unggah
-          </h2>
-        </div>
+        <h2 className="mb-3 font-mono text-[11px] font-medium text-[#9096A0]">
+          Unggah citra
+        </h2>
 
         <div
           onDragOver={(e) => {
@@ -143,15 +139,15 @@ export default function UploadPanel({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2, ease: EASE_OUT }}
-                className="tactile-card-active rounded-xl p-3"
+                transition={{ duration: 0.18, ease: EASE_OUT }}
+                className="graphite-slot-active rounded-xl p-3"
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className={`h-12 w-12 shrink-0 overflow-hidden ${
+                    className={`h-11 w-11 shrink-0 overflow-hidden ${
                       mode === 'single'
-                        ? 'thumb-aperture rounded-full bg-[#0F1D22] p-1'
-                        : 'rounded-lg border border-[#DCE5EA] bg-[#F7FAFB] shadow-sm'
+                        ? 'rounded-full border border-white/15 bg-[#050607] p-1'
+                        : 'rounded-lg border border-white/15 bg-[#050607]'
                     }`}
                   >
                     <img
@@ -162,17 +158,17 @@ export default function UploadPanel({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-semibold text-[#0F1D22]">
+                    <p className="truncate text-[13px] font-semibold text-[#FAFAF8]">
                       {stagedFile.name}
                     </p>
                     <div className="mt-1 flex items-center gap-2">
-                      <span className="tabular-metric rounded bg-[#EFF4F7] px-1.5 py-0.5 text-[11px] font-medium text-[#4A606A]">
+                      <span className="tabular-metric font-mono text-[11px] text-[#9096A0]">
                         {formatFileSize(stagedFile.size)}
                       </span>
                       <button
                         type="button"
                         onClick={() => inputRef.current?.click()}
-                        className="cursor-pointer text-xs font-semibold text-[#0E7490] transition-colors hover:text-[#084D61]"
+                        className="cursor-pointer text-xs font-medium text-[#FAFAF8] underline decoration-white/30 underline-offset-2 hover:decoration-white"
                       >
                         Ganti
                       </button>
@@ -184,7 +180,7 @@ export default function UploadPanel({
                     onClick={onClearStaged}
                     aria-label="Hapus citra yang dipilih"
                     title="Hapus citra"
-                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E2EAEF] bg-[#F7FAFB] text-[#546A73] transition-colors duration-150 hover:border-[#C5D4DC] hover:bg-[#EBF2F5] hover:text-[#0F1D22]"
+                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-white/5 text-[#9096A0] transition-colors duration-150 hover:border-white/25 hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -197,20 +193,20 @@ export default function UploadPanel({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2, ease: EASE_OUT }}
+                transition={{ duration: 0.18, ease: EASE_OUT }}
                 onClick={() => inputRef.current?.click()}
-                className={`group flex w-full cursor-pointer items-center gap-3.5 rounded-xl px-3.5 py-4 text-left transition-all duration-200 ${
-                  drag ? 'upload-dock-drag' : 'upload-dock'
+                className={`group flex w-full cursor-pointer items-center gap-3.5 rounded-xl px-3.5 py-4 text-left ${
+                  drag ? 'darkroom-dropzone-drag' : 'darkroom-dropzone'
                 }`}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D7E4EA] bg-white text-[#0E7490] shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
-                  <ImagePlus className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#14171C] text-[#FAFAF8]">
+                  <ImagePlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold text-[#0F1D22]">
-                    {drag ? 'Lepaskan citra di sini' : 'Unggah citra'}
+                  <span className="block text-[13px] font-semibold text-[#FAFAF8]">
+                    {drag ? 'Lepaskan citra di sini' : 'Pilih atau seret citra'}
                   </span>
-                  <span className="mt-0.5 block font-mono text-[11px] text-[#546A73]">
+                  <span className="mt-0.5 block font-mono text-[11px] text-[#9096A0]">
                     PNG · JPG · WEBP · 5 MB
                   </span>
                 </span>
@@ -230,10 +226,10 @@ export default function UploadPanel({
           />
         </div>
 
-        {/* Satin Primary CTA */}
+        {/* Luminous Ivory Primary CTA */}
         <button
           type="button"
-          className="btn-clinical mt-4 w-full"
+          className="btn-ivory mt-4 w-full"
           disabled={loading || (!stagedFile && !selectedSample)}
           onClick={onAnalyze}
         >
@@ -241,7 +237,7 @@ export default function UploadPanel({
             <>
               <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} aria-hidden="true" />
               <span>
-                {mode === 'smear' ? 'Mensegmentasi apusan…' : 'Menganalisis spesimen…'}
+                {mode === 'smear' ? 'Mensegmentasi…' : 'Menganalisis…'}
               </span>
             </>
           ) : (
@@ -259,9 +255,9 @@ export default function UploadPanel({
           <div
             role="status"
             aria-live="polite"
-            className="mt-3 flex items-center gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs text-[#92400E]"
+            className="mt-3 flex items-center gap-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"
           >
-            <Clock className="h-3.5 w-3.5 shrink-0 text-[#B45309]" strokeWidth={1.85} aria-hidden="true" />
+            <Clock className="h-3.5 w-3.5 shrink-0 text-amber-300" strokeWidth={1.85} aria-hidden="true" />
             <span className="tabular-metric font-mono">
               Server bangun… {elapsedSeconds} dtk
             </span>
@@ -272,11 +268,11 @@ export default function UploadPanel({
         {error && (
           <div
             role="alert"
-            className="mt-3 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-3.5 py-2.5 text-xs leading-relaxed text-[#BE123C]"
+            className="mt-3 rounded-xl border border-[#FB7185]/30 bg-[#E11D48]/10 px-3.5 py-2.5 text-xs leading-relaxed text-[#FDA4AF]"
           >
             <div className="flex items-start gap-2">
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#BE123C]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#FB7185]"
                 strokeWidth={1.85}
                 aria-hidden="true"
               />
@@ -286,7 +282,7 @@ export default function UploadPanel({
               <button
                 type="button"
                 onClick={onRetry}
-                className="mt-2.5 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#FECDD3] bg-white px-3 py-1 text-xs font-semibold text-[#BE123C] shadow-sm transition-colors duration-150 hover:bg-[#FFF5F6]"
+                className="mt-2.5 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[#FB7185]/35 bg-[#050607] px-3 py-1 text-xs font-medium text-[#FAFAF8] transition-colors duration-150 hover:border-[#FB7185]"
               >
                 <RefreshCw className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                 <span>Coba Analisis Lagi</span>
@@ -297,16 +293,16 @@ export default function UploadPanel({
 
         {/* Sleeping Server Notice */}
         {sleeping && !loading && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs text-[#92400E]">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
             <div className="flex min-w-0 items-center gap-2">
-              <Clock className="h-3.5 w-3.5 shrink-0 text-[#B45309]" strokeWidth={1.85} aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 shrink-0 text-amber-300" strokeWidth={1.85} aria-hidden="true" />
               <span>Server tidur</span>
             </div>
             {onWakeServer && (
               <button
                 type="button"
                 onClick={onWakeServer}
-                className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-lg border border-[#FDE68A] bg-white px-2.5 py-1 text-xs font-semibold text-[#92400E] shadow-sm hover:bg-[#FEF3C7]"
+                className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-full border border-amber-300/35 bg-[#050607] px-2.5 py-1 text-xs font-medium text-amber-100 hover:border-amber-200"
               >
                 <RefreshCw className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
                 <span>Bangunkan</span>

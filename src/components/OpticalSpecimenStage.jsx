@@ -2,73 +2,73 @@ import { useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useSpring,
   useTransform,
 } from 'motion/react';
-import { ArrowRight, Microscope, ZoomIn } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export const HERO_SPECIMENS = [
   {
     id: 'sample-parasitized',
     mode: 'single',
     label: 'Parasitized',
+    shortLabel: 'Parasitized',
     url: '/samples/parasitized.png',
-    anatomy: 'Cincin kromatin Giemsa',
     calloutTitle: 'Cincin kromatin',
-    calloutSub: 'Zona fokus Grad-CAM',
-    calloutTone: '#BE123C',
-    anchor: { x: 65, y: 42 },
+    calloutSub: 'Fokus Grad-CAM',
+    calloutTone: '#FB7185',
+    anchor: { x: 66, y: 40 },
     kind: 'single',
-    tag: 'Sel Tunggal',
   },
   {
     id: 'sample-uninfected',
     mode: 'single',
     label: 'Uninfected',
+    shortLabel: 'Uninfected',
     url: '/samples/uninfected.png',
-    anatomy: 'Sitoplasma homogen bersih',
     calloutTitle: 'Sitoplasma bersih',
     calloutSub: 'Tanpa inklusi parasit',
-    calloutTone: '#047857',
+    calloutTone: '#34D399',
     anchor: { x: 52, y: 48 },
     kind: 'single',
-    tag: 'Sel Tunggal',
   },
   {
     id: 'sample-smear',
     mode: 'smear',
     label: 'Apusan Multi-Sel',
+    shortLabel: 'Apusan',
     url: '/samples/smear_sample.jpg',
-    anatomy: 'Mikrograf apusan darah tipis monolayer (507×397)',
     calloutTitle: 'Apusan tipis',
     calloutSub: 'Segmentasi Watershed',
-    calloutTone: '#0E7490',
-    anchor: { x: 24, y: 26 },
+    calloutTone: '#7DD3FC',
+    anchor: { x: 46, y: 38 },
     kind: 'smear',
-    tag: 'Multi-Sel',
   },
 ];
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 const TAB_SPRING = { type: 'spring', stiffness: 460, damping: 34 };
-const LOUPE_SIZE = 112;
+const LOUPE_SIZE = 116;
 const LOUPE_HALF = LOUPE_SIZE / 2;
 const LOUPE_MAG = 2.25;
 
-function MicrometerScaleBar() {
-  const ticks = Array.from({ length: 25 }, (_, i) => i);
+function MicrometerTicks({ dark = false }) {
+  const ticks = Array.from({ length: 29 }, (_, i) => i);
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-8 bottom-3 z-10 hidden items-end justify-between opacity-40 sm:flex"
+      className={`pointer-events-none flex w-full max-w-[340px] items-end justify-between px-2 ${
+        dark ? 'opacity-30' : 'opacity-35'
+      }`}
     >
       {ticks.map((t) => (
         <span
           key={t}
-          className={`w-px bg-[#0F1D22] ${
-            t % 6 === 0 ? 'h-2.5' : t % 3 === 0 ? 'h-1.5' : 'h-1'
+          className={`w-px ${dark ? 'bg-white' : 'bg-[#0F1D22]'} ${
+            t % 7 === 0 ? 'h-2.5' : t % 2 === 0 ? 'h-1.5' : 'h-1'
           }`}
         />
       ))}
@@ -76,46 +76,81 @@ function MicrometerScaleBar() {
   );
 }
 
-function ReticleRing({ specimenKey, reduced }) {
+function ReticleRing({ specimenKey, reduced, dark }) {
   return (
     <motion.svg
       key={specimenKey}
-      viewBox="0 0 280 280"
+      viewBox="0 0 420 420"
       fill="none"
       aria-hidden="true"
-      initial={reduced ? false : { opacity: 0.35, rotate: -7, scale: 0.97 }}
+      initial={reduced ? false : { opacity: 0.3, rotate: -6, scale: 0.97 }}
       animate={{ opacity: 1, rotate: 0, scale: 1 }}
-      transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
-      className="pointer-events-none absolute h-[256px] w-[256px] sm:h-[278px] sm:w-[278px]"
+      transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+      className="pointer-events-none absolute inset-0 h-full w-full"
     >
       <circle
-        cx="140"
-        cy="140"
-        r="128"
-        stroke="#0F1D22"
-        strokeOpacity="0.12"
+        cx="210"
+        cy="210"
+        r="202"
+        stroke={dark ? '#FFFFFF' : '#0F1D22'}
+        strokeOpacity={dark ? '0.16' : '0.12'}
         strokeWidth="1"
-        strokeDasharray="3 5"
+        strokeDasharray="3 6"
       />
-      <line x1="140" y1="4" x2="140" y2="14" stroke="#0E7490" strokeOpacity="0.45" strokeWidth="1.25" />
-      <line x1="140" y1="266" x2="140" y2="276" stroke="#0E7490" strokeOpacity="0.45" strokeWidth="1.25" />
-      <line x1="4" y1="140" x2="14" y2="140" stroke="#0E7490" strokeOpacity="0.45" strokeWidth="1.25" />
-      <line x1="266" y1="140" x2="276" y2="140" stroke="#0E7490" strokeOpacity="0.45" strokeWidth="1.25" />
+      <line
+        x1="210"
+        y1="0"
+        x2="210"
+        y2="14"
+        stroke={dark ? '#7DD3FC' : '#0E7490'}
+        strokeOpacity="0.48"
+        strokeWidth="1.2"
+      />
+      <line
+        x1="210"
+        y1="406"
+        x2="210"
+        y2="420"
+        stroke={dark ? '#7DD3FC' : '#0E7490'}
+        strokeOpacity="0.48"
+        strokeWidth="1.2"
+      />
+      <line
+        x1="0"
+        y1="210"
+        x2="14"
+        y2="210"
+        stroke={dark ? '#7DD3FC' : '#0E7490'}
+        strokeOpacity="0.48"
+        strokeWidth="1.2"
+      />
+      <line
+        x1="406"
+        y1="210"
+        x2="420"
+        y2="210"
+        stroke={dark ? '#7DD3FC' : '#0E7490'}
+        strokeOpacity="0.48"
+        strokeWidth="1.2"
+      />
     </motion.svg>
   );
 }
 
-export default function OpticalSpecimenStage({ onLaunchSpecimen }) {
+export default function OpticalSpecimenStage({ onLaunchSpecimen, variant = 'dark' }) {
   const [selectedId, setSelectedId] = useState(HERO_SPECIMENS[0].id);
   const [lensZoom, setLensZoom] = useState(1);
   const [loupeVisible, setLoupeVisible] = useState(false);
-  const [boxDims, setBoxDims] = useState({ w: 204, h: 204 });
+  const [boxDims, setBoxDims] = useState({ w: 340, h: 340 });
 
+  const isDark = variant === 'dark';
   const reduced = useReducedMotion();
+  const stageRef = useRef(null);
   const targetRef = useRef(null);
+  const isInView = useInView(stageRef, { amount: 0.25 });
 
-  const rawX = useMotionValue(100);
-  const rawY = useMotionValue(100);
+  const rawX = useMotionValue(160);
+  const rawY = useMotionValue(160);
   const smoothX = useSpring(rawX, { stiffness: 460, damping: 36, mass: 0.4 });
   const smoothY = useSpring(rawY, { stiffness: 460, damping: 36, mass: 0.4 });
 
@@ -152,152 +187,70 @@ export default function OpticalSpecimenStage({ onLaunchSpecimen }) {
   };
 
   return (
-    <motion.figure
+    <figure
+      ref={stageRef}
       data-sample="true"
-      initial={reduced ? false : { opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.52, delay: 0.06, ease: EASE_OUT_EXPO }}
-      className="optical-housing min-w-0 overflow-hidden rounded-2xl"
+      className="relative flex min-w-0 flex-col items-center"
     >
-      {/* Instrument Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#0F1D22]/[0.07] bg-white/90 px-4 py-3 sm:px-5">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#0F1D22]">
-          <Microscope className="h-4 w-4 shrink-0 text-[#0E7490]" strokeWidth={1.85} aria-hidden="true" />
-          <span>Lensa Pratinjau</span>
-          <span className="hidden font-mono text-[11px] font-normal text-[#445860] sm:inline">
-            · Arahkan kursor untuk kaca pembesar
-          </span>
-        </div>
+      {/* Monumental Optical Circular Aperture */}
+      <div className="relative flex items-center justify-center p-4 sm:p-6">
+        <div className="relative flex h-[300px] w-[300px] items-center justify-center sm:h-[340px] sm:w-[340px] lg:h-[400px] lg:w-[400px] xl:h-[436px] xl:w-[436px]">
+          <ReticleRing specimenKey={preview.id} reduced={reduced} dark={isDark} />
 
-        <div className="inline-flex items-center rounded-lg border border-[#0F1D22]/[0.08] bg-[#EAF0F3] p-0.5">
-          {[1, 2].map((scale) => {
-            const active = lensZoom === scale;
-            return (
-              <button
-                key={scale}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setLensZoom(scale);
-                  if (scale !== 1) setLoupeVisible(false);
-                }}
-                className={`relative inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1 rounded-md px-2.5 font-mono text-xs font-medium tabular-metric transition-colors duration-150 sm:min-h-[30px] sm:min-w-[42px] ${
-                  active ? 'text-white' : 'text-[#445860] hover:text-[#0F1D22]'
-                }`}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={preview.id}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.95, filter: 'blur(8px)' }
+              }
+              animate={
+                reduced
+                  ? { opacity: 1 }
+                  : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+              }
+              exit={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.97, filter: 'blur(4px)' }
+              }
+              transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+              className="relative flex h-[268px] w-[268px] items-center justify-center sm:h-[308px] sm:w-[308px] lg:h-[364px] lg:w-[364px] xl:h-[396px] xl:w-[396px]"
+            >
+              {/* Ambient breathing loop (pauses off-screen and under reduced motion) */}
+              <motion.div
+                animate={
+                  !reduced && isInView && lensZoom === 1
+                    ? { scale: [1, 1.015, 1] }
+                    : { scale: 1 }
+                }
+                transition={
+                  !reduced && isInView && lensZoom === 1
+                    ? { duration: 8, repeat: Infinity, ease: 'easeInOut' }
+                    : { duration: 0.2 }
+                }
+                className="relative h-full w-full"
               >
-                {active && (
-                  <motion.span
-                    layoutId="hero-zoom-pill"
-                    transition={TAB_SPRING}
-                    className="absolute inset-0 rounded-md bg-[#0E7490]"
-                    aria-hidden="true"
-                  />
-                )}
-                {scale === 2 && (
-                  <ZoomIn className="relative z-10 h-3 w-3" strokeWidth={2} aria-hidden="true" />
-                )}
-                <span className="relative z-10">{scale}×</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Specimen Selector Strip */}
-      <div className="border-b border-[#0F1D22]/[0.06] bg-white px-4 py-2.5 sm:px-5">
-        <div
-          role="tablist"
-          aria-label="Pilih spesimen referensi pratinjau"
-          className="flex flex-wrap gap-1.5"
-        >
-          {HERO_SPECIMENS.map((item) => {
-            const active = item.id === preview.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  setSelectedId(item.id);
-                  setLoupeVisible(false);
-                }}
-                className={`relative min-h-[44px] cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold transition-colors duration-150 sm:min-h-[34px] ${
-                  active ? 'text-[#0F1D22]' : 'text-[#445860] hover:text-[#0F1D22]'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="hero-specimen-tab"
-                    transition={TAB_SPRING}
-                    className="absolute inset-0 rounded-lg border border-[#0E7490]/30 bg-[#EAF0F3]"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Calibrated Brightfield Optical Aperture Well */}
-      <div className="brightfield-well relative flex h-80 items-center justify-center overflow-auto p-6 sm:h-[360px]">
-        {/* Precision Corner Reticles */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-4 z-10">
-          <span className="absolute left-0 top-0 h-3.5 w-3.5 border-l border-t border-[#0F1D22]/25" />
-          <span className="absolute right-0 top-0 h-3.5 w-3.5 border-r border-t border-[#0F1D22]/25" />
-          <span className="absolute bottom-0 left-0 h-3.5 w-3.5 border-b border-l border-[#0F1D22]/25" />
-          <span className="absolute bottom-0 right-0 h-3.5 w-3.5 border-b border-r border-[#0F1D22]/25" />
-        </div>
-
-        <MicrometerScaleBar />
-
-        {preview.kind === 'single' && lensZoom === 1 && (
-          <ReticleRing specimenKey={preview.id} reduced={reduced} />
-        )}
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={preview.id}
-            initial={
-              reduced
-                ? { opacity: 0 }
-                : { opacity: 0, scale: 0.94, filter: 'blur(6px)' }
-            }
-            animate={
-              reduced
-                ? { opacity: 1 }
-                : { opacity: 1, scale: 1, filter: 'blur(0px)' }
-            }
-            exit={
-              reduced
-                ? { opacity: 0 }
-                : { opacity: 0, scale: 0.96, filter: 'blur(4px)' }
-            }
-            transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
-            className="relative flex items-center justify-center"
-          >
-            {preview.kind === 'single' ? (
-              <div className="relative flex items-center justify-center">
                 <div
                   ref={targetRef}
                   onPointerEnter={handlePointerEnter}
                   onPointerMove={handlePointerMove}
                   onPointerLeave={handlePointerLeave}
-                  className={`eyepiece-lens shrink-0 overflow-hidden rounded-full transition-[width,height] duration-200 ease-out ${
+                  className={`${
+                    isDark ? 'eyepiece-lens-dark' : 'eyepiece-lens'
+                  } relative h-full w-full overflow-hidden rounded-full ${
                     lensZoom === 1 && !reduced ? 'cursor-crosshair' : ''
                   }`}
-                  style={{
-                    width: `${204 * lensZoom}px`,
-                    height: `${204 * lensZoom}px`,
-                  }}
                 >
                   <img
                     src={preview.url}
                     alt={`Pratinjau spesimen referensi ${preview.label}`}
                     draggable={false}
-                    className="aperture-mask h-full w-full select-none object-contain p-4"
+                    className={`aperture-mask h-full w-full select-none transition-transform duration-300 ease-out ${
+                      preview.kind === 'single' ? 'object-contain p-5 sm:p-7' : 'object-cover'
+                    }`}
+                    style={{ transform: `scale(${lensZoom})` }}
                   />
 
                   {/* Interactive Cursor-Tracking Optical Loupe (Desktop 1x) */}
@@ -315,134 +268,189 @@ export default function OpticalSpecimenStage({ onLaunchSpecimen }) {
                         height: LOUPE_SIZE,
                         backgroundImage: `url(${preview.url})`,
                         backgroundRepeat: 'no-repeat',
-                        backgroundColor: '#091317',
+                        backgroundColor: preview.kind === 'single' ? '#050d10' : '#f1f5f9',
                         backgroundSize: `${boxDims.w * LOUPE_MAG}px ${boxDims.h * LOUPE_MAG}px`,
                         backgroundPositionX: bgPosX,
                         backgroundPositionY: bgPosY,
                       }}
-                      className="pointer-events-none absolute z-30 rounded-full border-2 border-white/90 shadow-xl ring-1 ring-[#0E7490]/50"
+                      className="pointer-events-none absolute z-30 rounded-full border border-white/85 shadow-2xl ring-1 ring-[#7DD3FC]/40"
                     >
-                      <span className="absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-white/75" />
-                      <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 -translate-y-1/2 bg-white/75" />
-                      <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-[#092026]/85 px-1.5 py-0.5 font-mono text-[9px] font-medium text-white">
+                      <span className="absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-white/80" />
+                      <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 -translate-y-1/2 bg-white/80" />
+                      <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-[#071A1F]/85 px-1.5 py-0.5 font-mono text-[9px] font-medium text-white">
                         {LOUPE_MAG}×
                       </span>
                     </motion.div>
                   )}
                 </div>
+              </motion.div>
 
-                {/* Fine Clinical Leader-Line Callout (Wide Desktop 1x, fades gently on loupe) */}
-                {lensZoom === 1 && (
-                  <motion.div
-                    aria-hidden="true"
-                    animate={{ opacity: loupeVisible ? 0.12 : 1 }}
-                    transition={{ duration: 0.18 }}
-                    className="pointer-events-none absolute inset-0 hidden xl:block"
-                  >
-                    <svg
-                      viewBox="0 0 360 220"
-                      className="absolute -left-[78px] -top-[8px] h-[220px] w-[360px] overflow-visible"
+              {/* Fine Clinical Leader-Line Callout (Wide Desktop 1x, bounded cleanly inside stage) */}
+              {lensZoom === 1 && (
+                <motion.div
+                  aria-hidden="true"
+                  animate={{ opacity: loupeVisible ? 0.15 : 1 }}
+                  transition={{ duration: 0.18 }}
+                  className="pointer-events-none absolute inset-0 hidden xl:block"
+                >
+                  <svg viewBox="0 0 396 396" className="h-full w-full overflow-visible">
+                    <circle
+                      cx={(preview.anchor.x / 100) * 396}
+                      cy={(preview.anchor.y / 100) * 396}
+                      r="6"
+                      fill={preview.calloutTone}
+                      fillOpacity="0.22"
+                    />
+                    <circle
+                      cx={(preview.anchor.x / 100) * 396}
+                      cy={(preview.anchor.y / 100) * 396}
+                      r="2.5"
+                      fill={preview.calloutTone}
+                    />
+                    <polyline
+                      points={`${(preview.anchor.x / 100) * 396},${(preview.anchor.y / 100) * 396} 352,44 398,44`}
+                      fill="none"
+                      stroke={isDark ? '#FFFFFF' : '#0F1D22'}
+                      strokeOpacity={isDark ? '0.42' : '0.35'}
+                      strokeWidth="1"
+                    />
+                  </svg>
+                  <div className="absolute -right-[108px] top-[24px] w-[112px] text-left">
+                    <p
+                      className={`font-display text-xs font-bold leading-tight ${
+                        isDark ? 'text-white' : 'text-[#0F1D22]'
+                      }`}
                     >
-                      <circle
-                        cx={78 + (preview.anchor.x / 100) * 204}
-                        cy={8 + (preview.anchor.y / 100) * 204}
-                        r="4"
-                        fill={preview.calloutTone}
-                        fillOpacity="0.22"
-                      />
-                      <circle
-                        cx={78 + (preview.anchor.x / 100) * 204}
-                        cy={8 + (preview.anchor.y / 100) * 204}
-                        r="2"
-                        fill={preview.calloutTone}
-                      />
-                      <polyline
-                        points={`${78 + (preview.anchor.x / 100) * 204},${8 + (preview.anchor.y / 100) * 204} 296,42 326,42`}
-                        fill="none"
-                        stroke="#0F1D22"
-                        strokeOpacity="0.35"
-                        strokeWidth="1"
-                      />
-                    </svg>
-                    <div className="absolute -right-[134px] top-[18px] w-[124px] text-left">
-                      <p className="font-display text-xs font-bold leading-tight text-[#0F1D22]">
-                        {preview.calloutTitle}
-                      </p>
-                      <p className="mt-0.5 text-[11px] leading-snug text-[#445860]">
-                        {preview.calloutSub}
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-            ) : (
-              <div
-                ref={targetRef}
-                onPointerEnter={handlePointerEnter}
-                onPointerMove={handlePointerMove}
-                onPointerLeave={handlePointerLeave}
-                className={`relative shrink-0 overflow-hidden rounded-lg border border-[#0F1D22]/[0.1] bg-white shadow-lg transition-[width] duration-200 ease-out ${
-                  lensZoom === 1 && !reduced ? 'cursor-crosshair' : ''
-                }`}
-                style={{
-                  width: lensZoom === 1 ? '100%' : `${lensZoom * 100}%`,
-                  maxWidth: lensZoom === 1 ? '400px' : 'none',
-                }}
-              >
-                <img
-                  src={preview.url}
-                  alt={`Pratinjau spesimen referensi ${preview.label}`}
-                  draggable={false}
-                  className="block h-auto w-full select-none object-contain"
-                />
-
-                {loupeVisible && lensZoom === 1 && (
-                  <motion.div
-                    aria-hidden="true"
-                    initial={{ opacity: 0, scale: 0.85 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.85 }}
-                    transition={{ duration: 0.14 }}
-                    style={{
-                      left: loupeLeft,
-                      top: loupeTop,
-                      width: LOUPE_SIZE,
-                      height: LOUPE_SIZE,
-                      backgroundImage: `url(${preview.url})`,
-                      backgroundRepeat: 'no-repeat',
-                      backgroundColor: '#FFFFFF',
-                      backgroundSize: `${boxDims.w * LOUPE_MAG}px ${boxDims.h * LOUPE_MAG}px`,
-                      backgroundPositionX: bgPosX,
-                      backgroundPositionY: bgPosY,
-                    }}
-                    className="pointer-events-none absolute z-30 rounded-full border-2 border-[#0E7490] shadow-xl ring-2 ring-white/85"
-                  >
-                    <span className="absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-[#0E7490]/80" />
-                    <span className="absolute left-1/2 top-1/2 h-px w-3 -translate-x-1/2 -translate-y-1/2 bg-[#0E7490]/80" />
-                  </motion.div>
-                )}
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+                      {preview.calloutTitle}
+                    </p>
+                    <p
+                      className={`mt-0.5 text-[11px] leading-snug ${
+                        isDark ? 'text-[#B8D4DC]' : 'text-[#445860]'
+                      }`}
+                    >
+                      {preview.calloutSub}
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
 
-      {/* Stage Footer Action Strip */}
-      <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0F1D22]/[0.07] bg-white px-4 py-3 text-xs text-[#445860] sm:px-5">
-        <span className="font-medium text-[#445860]">{preview.anatomy}</span>
+      <MicrometerTicks dark={isDark} />
+
+      {/* Minimal Floating Instrument Strip Below Lens */}
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <div
+          role="tablist"
+          aria-label="Pilih spesimen referensi pratinjau"
+          className={`inline-flex items-center rounded-lg border p-0.5 ${
+            isDark
+              ? 'border-white/15 bg-[#051216]'
+              : 'border-[#0F1D22]/[0.09] bg-[#EAF0F3]'
+          }`}
+        >
+          {HERO_SPECIMENS.map((item) => {
+            const active = item.id === preview.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setSelectedId(item.id);
+                  setLoupeVisible(false);
+                }}
+                className={`relative min-h-[44px] cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors duration-150 sm:min-h-[32px] ${
+                  active
+                    ? isDark
+                      ? 'text-white'
+                      : 'text-[#0F1D22]'
+                    : isDark
+                      ? 'text-[#9CC2CC] hover:text-white'
+                      : 'text-[#445860] hover:text-[#0F1D22]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="hero-specimen-tab"
+                    transition={TAB_SPRING}
+                    className={`absolute inset-0 rounded-md ${
+                      isDark ? 'bg-white/15' : 'bg-white shadow-sm'
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Small Mono 1x / 2x Toggle Chips */}
+        <div
+          className={`inline-flex items-center rounded-lg border p-0.5 ${
+            isDark
+              ? 'border-white/15 bg-[#051216]'
+              : 'border-[#0F1D22]/[0.09] bg-[#EAF0F3]'
+          }`}
+        >
+          {[1, 2].map((scale) => {
+            const active = lensZoom === scale;
+            return (
+              <button
+                key={scale}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setLensZoom(scale);
+                  if (scale !== 1) setLoupeVisible(false);
+                }}
+                className={`relative inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-md px-2.5 font-mono text-xs font-medium tabular-metric transition-colors duration-150 sm:min-h-[32px] sm:min-w-[38px] ${
+                  active
+                    ? isDark
+                      ? 'text-[#0B252C]'
+                      : 'text-white'
+                    : isDark
+                      ? 'text-[#9CC2CC] hover:text-white'
+                      : 'text-[#445860] hover:text-[#0F1D22]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="hero-zoom-pill"
+                    transition={TAB_SPRING}
+                    className={`absolute inset-0 rounded-md ${
+                      isDark ? 'bg-white' : 'bg-[#0E7490]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{scale}×</span>
+              </button>
+            );
+          })}
+        </div>
+
         <button
           type="button"
           onClick={() => onLaunchSpecimen(preview.mode, preview.id)}
-          className="group inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 font-semibold text-[#0E7490] transition-colors hover:text-[#0A5B71] sm:min-h-[34px]"
+          className={`group inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition-colors duration-150 sm:min-h-[32px] ${
+            isDark
+              ? 'text-[#7DD3FC] hover:text-white'
+              : 'text-[#0E7490] hover:text-[#0A5B71]'
+          }`}
         >
-          <span>Analisis spesimen ini</span>
+          <span>Analisis</span>
           <ArrowRight
             className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
             strokeWidth={2}
             aria-hidden="true"
           />
         </button>
-      </figcaption>
-    </motion.figure>
+      </div>
+    </figure>
   );
 }

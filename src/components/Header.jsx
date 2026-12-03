@@ -14,29 +14,37 @@ import {
 const STATUS_META = {
   checking: {
     Icon: Loader2,
-    iconClass: 'animate-spin text-[#B45309]',
-    pillClass: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
+    lightIcon: 'animate-spin text-[#B45309]',
+    lightPill: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
+    darkIcon: 'animate-spin text-amber-300',
+    darkPill: 'border-amber-300/25 bg-amber-400/15 text-amber-100',
     label: 'Menghubungkan…',
     shortLabel: 'Memeriksa…',
   },
   ready: {
     Icon: CheckCircle2,
-    iconClass: 'text-[#047857]',
-    pillClass: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+    lightIcon: 'text-[#047857]',
+    lightPill: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+    darkIcon: 'text-emerald-300',
+    darkPill: 'border-emerald-300/25 bg-emerald-400/15 text-emerald-100',
     label: 'Server siap',
     shortLabel: 'Siap',
   },
   'no-model': {
     Icon: Clock,
-    iconClass: 'text-[#B45309]',
-    pillClass: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
+    lightIcon: 'text-[#B45309]',
+    lightPill: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
+    darkIcon: 'text-amber-300',
+    darkPill: 'border-amber-300/25 bg-amber-400/15 text-amber-100',
     label: 'Memuat model…',
     shortLabel: 'Memuat',
   },
   down: {
     Icon: ServerOff,
-    iconClass: 'text-[#B45309]',
-    pillClass: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
+    lightIcon: 'text-[#B45309]',
+    lightPill: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
+    darkIcon: 'text-amber-300',
+    darkPill: 'border-amber-300/25 bg-amber-400/15 text-amber-100',
     label: 'Server tidur',
     shortLabel: 'Tidur',
   },
@@ -44,7 +52,7 @@ const STATUS_META = {
 
 const TAB_SPRING = { type: 'spring', stiffness: 460, damping: 34 };
 
-function OpticalReticleMark() {
+function OpticalReticleMark({ dark = false }) {
   return (
     <svg
       width="30"
@@ -54,13 +62,53 @@ function OpticalReticleMark() {
       aria-hidden="true"
       className="shrink-0"
     >
-      <circle cx="15" cy="15" r="13.5" fill="#F2F6F8" stroke="#D4DFE4" />
-      <circle cx="15" cy="15" r="8" stroke="#0F1D22" strokeWidth="1.5" />
-      <circle cx="15" cy="15" r="2.5" fill="#0E7490" />
-      <line x1="15" y1="3.5" x2="15" y2="7.5" stroke="#445860" strokeWidth="1.35" />
-      <line x1="15" y1="22.5" x2="15" y2="26.5" stroke="#445860" strokeWidth="1.35" />
-      <line x1="3.5" y1="15" x2="7.5" y2="15" stroke="#445860" strokeWidth="1.35" />
-      <line x1="22.5" y1="15" x2="26.5" y2="15" stroke="#445860" strokeWidth="1.35" />
+      <circle
+        cx="15"
+        cy="15"
+        r="13.5"
+        fill={dark ? '#0B252C' : '#F2F6F8'}
+        stroke={dark ? 'rgba(255,255,255,0.2)' : '#D4DFE4'}
+      />
+      <circle
+        cx="15"
+        cy="15"
+        r="8"
+        stroke={dark ? '#FFFFFF' : '#0F1D22'}
+        strokeWidth="1.5"
+      />
+      <circle cx="15" cy="15" r="2.5" fill={dark ? '#7DD3FC' : '#0E7490'} />
+      <line
+        x1="15"
+        y1="3.5"
+        x2="15"
+        y2="7.5"
+        stroke={dark ? '#9CC2CC' : '#445860'}
+        strokeWidth="1.35"
+      />
+      <line
+        x1="15"
+        y1="22.5"
+        x2="15"
+        y2="26.5"
+        stroke={dark ? '#9CC2CC' : '#445860'}
+        strokeWidth="1.35"
+      />
+      <line
+        x1="3.5"
+        y1="15"
+        x2="7.5"
+        y2="15"
+        stroke={dark ? '#9CC2CC' : '#445860'}
+        strokeWidth="1.35"
+      />
+      <line
+        x1="22.5"
+        y1="15"
+        x2="26.5"
+        y2="15"
+        stroke={dark ? '#9CC2CC' : '#445860'}
+        strokeWidth="1.35"
+      />
     </svg>
   );
 }
@@ -75,13 +123,25 @@ export default function Header({
   onOpenGuide,
   onEnterWorkspace,
 }) {
+  const isLanding = activeView === 'landing';
   const status = STATUS_META[health.state] || STATUS_META.checking;
   const StatusIcon = status.Icon;
 
+  const darkIconBtn =
+    'inline-flex min-h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/5 text-[#B8D4DC] transition-colors duration-150 hover:border-white/25 hover:bg-white/10 hover:text-white sm:min-h-[34px] sm:w-[34px]';
+
   return (
     <header
-      className="relative z-30 border-b border-[#0F1D22]/[0.07] bg-white/95"
-      style={{ boxShadow: '0 1px 14px -6px rgba(11, 37, 44, 0.06)' }}
+      className={
+        isLanding
+          ? 'header-dark surface-deep relative z-30'
+          : 'relative z-30 border-b border-[#0F1D22]/[0.07] bg-white/95'
+      }
+      style={
+        isLanding
+          ? undefined
+          : { boxShadow: '0 1px 14px -6px rgba(11, 37, 44, 0.06)' }
+      }
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-4 py-2.5 sm:px-6">
         {/* Brand + Primary View Links */}
@@ -94,8 +154,12 @@ export default function Header({
             }}
             className="flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-md sm:min-h-[36px]"
           >
-            <OpticalReticleMark />
-            <span className="font-display text-lg font-bold tracking-tight text-[#0F1D22]">
+            <OpticalReticleMark dark={isLanding} />
+            <span
+              className={`font-display text-lg font-bold tracking-tight ${
+                isLanding ? 'text-white' : 'text-[#0F1D22]'
+              }`}
+            >
               ParaSight
             </span>
           </a>
@@ -116,14 +180,22 @@ export default function Header({
                     onNavigate(link.id);
                   }}
                   className={`relative inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-semibold transition-colors duration-150 sm:min-h-[34px] ${
-                    active ? 'text-[#0F1D22]' : 'text-[#445860] hover:text-[#0F1D22]'
+                    isLanding
+                      ? active
+                        ? 'text-white'
+                        : 'text-[#9CC2CC] hover:text-white'
+                      : active
+                        ? 'text-[#0F1D22]'
+                        : 'text-[#445860] hover:text-[#0F1D22]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="header-nav-pill"
                       transition={TAB_SPRING}
-                      className="absolute inset-0 rounded-md bg-[#EBF1F4]"
+                      className={`absolute inset-0 rounded-md ${
+                        isLanding ? 'bg-white/10' : 'bg-[#EBF1F4]'
+                      }`}
                       aria-hidden="true"
                     />
                   )}
@@ -132,27 +204,19 @@ export default function Header({
               );
             })}
 
-            {activeView === 'landing' && (
-              <>
-                <a
-                  href="#cara-kerja"
-                  className="hidden min-h-[34px] items-center rounded-md px-2.5 text-sm font-medium text-[#445860] transition-colors duration-150 hover:text-[#0F1D22] lg:inline-flex"
-                >
-                  Alur
-                </a>
-                <a
-                  href="#spesifikasi"
-                  className="hidden min-h-[34px] items-center rounded-md px-2.5 text-sm font-medium text-[#445860] transition-colors duration-150 hover:text-[#0F1D22] lg:inline-flex"
-                >
-                  Model
-                </a>
-              </>
+            {isLanding && (
+              <a
+                href="#spesifikasi"
+                className="hidden min-h-[34px] items-center rounded-md px-2.5 text-sm font-medium text-[#9CC2CC] transition-colors duration-150 hover:text-white lg:inline-flex"
+              >
+                Spesifikasi
+              </a>
             )}
           </nav>
         </div>
 
         {/* Workspace Mode Switcher with Shared Spring Pill */}
-        {activeView === 'workspace' && (
+        {!isLanding && (
           <div className="order-3 w-full sm:order-2 sm:w-auto">
             <div
               role="tablist"
@@ -201,10 +265,14 @@ export default function Header({
           <div
             role="status"
             aria-live="polite"
-            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${status.pillClass}`}
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+              isLanding ? status.darkPill : status.lightPill
+            }`}
           >
             <StatusIcon
-              className={`h-3.5 w-3.5 shrink-0 ${status.iconClass}`}
+              className={`h-3.5 w-3.5 shrink-0 ${
+                isLanding ? status.darkIcon : status.lightIcon
+              }`}
               strokeWidth={2}
               aria-hidden="true"
             />
@@ -216,9 +284,17 @@ export default function Header({
             <button
               type="button"
               onClick={onRecheck}
-              className="btn-secondary !min-h-[44px] !px-2.5 !text-xs sm:!min-h-[34px]"
+              className={
+                isLanding
+                  ? 'inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 text-xs font-semibold text-[#B8D4DC] transition-colors duration-150 hover:border-white/25 hover:bg-white/10 hover:text-white sm:min-h-[34px]'
+                  : 'btn-secondary !min-h-[44px] !px-2.5 !text-xs sm:!min-h-[34px]'
+              }
             >
-              <RefreshCw className="h-3.5 w-3.5 text-[#0E7490]" strokeWidth={1.85} aria-hidden="true" />
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isLanding ? 'text-[#7DD3FC]' : 'text-[#0E7490]'}`}
+                strokeWidth={1.85}
+                aria-hidden="true"
+              />
               <span>Bangunkan</span>
             </button>
           ) : health.state !== 'checking' && onRecheck ? (
@@ -227,27 +303,44 @@ export default function Header({
               onClick={onRecheck}
               aria-label="Periksa ulang status server"
               title="Periksa ulang status server"
-              className="btn-secondary !min-h-[44px] !w-[44px] !px-0 sm:!min-h-[34px] sm:!w-[34px]"
+              className={
+                isLanding
+                  ? darkIconBtn
+                  : 'btn-secondary !min-h-[44px] !w-[44px] !px-0 sm:!min-h-[34px] sm:!w-[34px]'
+              }
             >
-              <RefreshCw className="h-3.5 w-3.5 text-[#445860]" strokeWidth={1.85} aria-hidden="true" />
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isLanding ? '' : 'text-[#445860]'}`}
+                strokeWidth={1.85}
+                aria-hidden="true"
+              />
             </button>
           ) : null}
 
           <button
             type="button"
             onClick={onOpenGuide}
-            className="btn-secondary !min-h-[44px] !px-2.5 sm:!min-h-[34px]"
+            className={
+              isLanding
+                ? darkIconBtn
+                : 'btn-secondary !min-h-[44px] !px-2.5 sm:!min-h-[34px]'
+            }
             aria-label="Buka panduan interpretasi"
+            title="Panduan Interpretasi"
           >
-            <BookOpen className="h-3.5 w-3.5 text-[#0E7490]" strokeWidth={1.85} aria-hidden="true" />
-            <span className="hidden sm:inline">Panduan</span>
+            <BookOpen
+              className={`h-3.5 w-3.5 ${isLanding ? '' : 'text-[#0E7490]'}`}
+              strokeWidth={1.85}
+              aria-hidden="true"
+            />
+            {!isLanding && <span className="hidden sm:inline">Panduan</span>}
           </button>
 
-          {activeView === 'landing' && (
+          {isLanding && (
             <button
               type="button"
               onClick={onEnterWorkspace}
-              className="btn-clinical group !min-h-[44px] !px-3.5 !text-xs sm:!min-h-[34px] sm:!text-sm"
+              className="lux-cta group !min-h-[44px] !px-3.5 !py-1.5 !text-xs sm:!min-h-[34px] sm:!text-sm"
             >
               <span>Mulai Skrining</span>
               <ArrowRight

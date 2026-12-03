@@ -74,14 +74,7 @@ export default function ResultPanel({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE4E8] px-4 py-3 sm:px-6">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-[#0F1D22]">
-              {stagePreview ? stagePreview.name : 'Lensa Optik Siap'}
-            </p>
-            <p className="truncate text-xs text-[#445860]">
-              {stagePreview?.isReference
-                ? `Referensi · ${stagePreview.meta}`
-                : stagePreview
-                  ? stagePreview.meta
-                  : 'Pilih spesimen atau unggah citra'}
+              {stagePreview ? stagePreview.name : 'Lensa Optik'}
             </p>
           </div>
 
@@ -220,12 +213,12 @@ export default function ResultPanel({
               {loading && (
                 <div className="mt-5 inline-flex items-center gap-2 rounded-md border border-[#FDE68A] bg-[#FEF3C7] px-3.5 py-2 text-xs font-semibold text-[#92400E] shadow-sm">
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#B45309]" strokeWidth={2} aria-hidden="true" />
-                  <span className="tabular-metric">
+                  <span className="tabular-metric font-mono">
                     {elapsedSeconds >= 5
-                      ? `Membangunkan server cloud (±30–60 dtk)… ${elapsedSeconds} dtk`
+                      ? `Server bangun… ${elapsedSeconds} dtk`
                       : mode === 'smear'
-                        ? 'Mensegmentasi sel & menghitung Parasitemia…'
-                        : 'Menghitung klasifikasi & Grad-CAM…'}
+                        ? 'Mensegmentasi…'
+                        : 'Menganalisis…'}
                   </span>
                 </div>
               )}
@@ -233,9 +226,8 @@ export default function ResultPanel({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE4E8] bg-[#FAFDFE] px-4 py-2.5 text-xs text-[#445860] sm:px-6">
-          <span>{mode === 'smear' ? 'Watershed · MobileNetV2 · Grad-CAM' : 'MobileNetV2 · Grad-CAM'}</span>
-          <span className="tabular-metric font-semibold">Zoom {zoom.toFixed(1)}×</span>
+        <div className="flex items-center justify-end border-t border-[#DCE4E8] bg-[#FAFDFE] px-4 py-2 text-xs text-[#445860] sm:px-6">
+          <span className="tabular-metric font-mono font-medium">Zoom {zoom.toFixed(1)}×</span>
         </div>
       </div>
     );

@@ -726,8 +726,8 @@ export default function GradcamInspector({ item, selectedCellIndex, onSelectCell
 
       {/* Legend + Exports */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE4E8] bg-white px-4 py-3 sm:px-6">
-        <p className="text-xs text-[#445860]">
-          Merah/kuning: fokus kandidat parasit · Biru: sitoplasma bersih.
+        <p className="font-mono text-[11px] text-[#445860]">
+          Merah/kuning = fokus parasit
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className="btn-secondary" onClick={() => downloadGradcam(item)}>

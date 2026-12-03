@@ -10,7 +10,7 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#516670]">
           <History className="h-3.5 w-3.5 text-[#0E7490]" strokeWidth={1.85} aria-hidden="true" />
-          <span>Riwayat Sesi</span>
+          <span>Riwayat</span>
         </h2>
         <span className="tabular-metric rounded-full bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-[#4A606A] ring-1 ring-[#DCE5EA]">
           {items.length}
@@ -20,7 +20,7 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
       {items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#D3DFE5] bg-white/45 px-3.5 py-4 text-center">
           <p className="text-xs text-[#607680]">
-            Hasil analisis sesi ini akan tersusun di sini.
+            Belum ada.
           </p>
         </div>
       ) : (

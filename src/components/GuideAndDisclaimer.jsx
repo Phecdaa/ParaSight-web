@@ -30,9 +30,7 @@ export default function GuideAndDisclaimer({ open, onOpen, onClose }) {
               aria-hidden="true"
             />
             <p className="max-w-[68ch] leading-relaxed">
-              <strong className="font-semibold text-[#0F1D22]">Bukan alat diagnosis medis:</strong>{' '}
-              Prototipe riset &amp; edukasi AI (SDG-3). Konfirmasi klinis tetap oleh analis
-              laboratorium atau dokter.
+              Prototipe riset SDG-3 — bukan alat diagnosis medis.
             </p>
           </div>
 
@@ -42,7 +40,7 @@ export default function GuideAndDisclaimer({ open, onOpen, onClose }) {
             className="btn-secondary shrink-0"
           >
             <BookOpen className="h-3.5 w-3.5 text-[#0E7490]" strokeWidth={1.85} aria-hidden="true" />
-            <span>Panduan Interpretasi</span>
+            <span>Panduan</span>
           </button>
         </div>
       </footer>

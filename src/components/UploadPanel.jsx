@@ -50,11 +50,8 @@ export default function UploadPanel({
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#516670]">
             <FlaskConical className="h-3.5 w-3.5 text-[#0E7490]" strokeWidth={1.85} aria-hidden="true" />
-            <span>Spesimen Referensi</span>
+            <span>Spesimen</span>
           </h2>
-          <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-medium text-[#516670] ring-1 ring-[#DCE5EA]">
-            {mode === 'smear' ? 'Apusan tipis' : 'Sel tunggal'}
-          </span>
         </div>
 
         <div className="space-y-2">
@@ -122,9 +119,8 @@ export default function UploadPanel({
       <div>
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[#516670]">
-            Citra Mikroskop
+            Unggah
           </h2>
-          <span className="tabular-metric text-[11px] font-medium text-[#607680]">Maks. 5 MB</span>
         </div>
 
         <div
@@ -212,10 +208,10 @@ export default function UploadPanel({
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13px] font-semibold text-[#0F1D22]">
-                    {drag ? 'Lepaskan citra di sini' : 'Unggah citra spesimen'}
+                    {drag ? 'Lepaskan citra di sini' : 'Unggah citra'}
                   </span>
-                  <span className="mt-0.5 block text-xs text-[#546A73]">
-                    Seret berkas atau klik · PNG, JPG, WEBP
+                  <span className="mt-0.5 block font-mono text-[11px] text-[#546A73]">
+                    PNG · JPG · WEBP · 5 MB
                   </span>
                 </span>
               </motion.button>
@@ -263,12 +259,11 @@ export default function UploadPanel({
           <div
             role="status"
             aria-live="polite"
-            className="mt-3 flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2.5 text-xs leading-relaxed text-[#92400E]"
+            className="mt-3 flex items-center gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs text-[#92400E]"
           >
-            <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B45309]" strokeWidth={1.85} aria-hidden="true" />
-            <span className="tabular-metric">
-              Membangunkan server cloud (±30–60 dtk)…{' '}
-              <strong className="font-semibold">{elapsedSeconds} dtk</strong>
+            <Clock className="h-3.5 w-3.5 shrink-0 text-[#B45309]" strokeWidth={1.85} aria-hidden="true" />
+            <span className="tabular-metric font-mono">
+              Server bangun… {elapsedSeconds} dtk
             </span>
           </div>
         )}
@@ -305,7 +300,7 @@ export default function UploadPanel({
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs text-[#92400E]">
             <div className="flex min-w-0 items-center gap-2">
               <Clock className="h-3.5 w-3.5 shrink-0 text-[#B45309]" strokeWidth={1.85} aria-hidden="true" />
-              <span>Server cloud sedang tidur</span>
+              <span>Server tidur</span>
             </div>
             {onWakeServer && (
               <button

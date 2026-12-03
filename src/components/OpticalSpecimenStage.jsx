@@ -53,9 +53,9 @@ function CalibrationDial({ specimenKey, reduced }) {
       viewBox="0 0 440 440"
       fill="none"
       aria-hidden="true"
-      initial={reduced ? false : { opacity: 0.25, rotate: -10 }}
-      animate={{ opacity: 1, rotate: 0 }}
-      transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
+      initial={reduced ? false : { opacity: 0.2, rotate: -24, scale: 0.96 }}
+      animate={{ opacity: 1, rotate: 0, scale: 1 }}
+      transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
       className="pointer-events-none absolute inset-0 h-full w-full"
     >
       <circle
@@ -180,7 +180,7 @@ export default function OpticalSpecimenStage({
             initial={
               reduced
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 0.94, filter: 'blur(10px)' }
+                : { opacity: 0, scale: 0.92, filter: 'blur(14px)' }
             }
             animate={
               reduced
@@ -190,10 +190,10 @@ export default function OpticalSpecimenStage({
             exit={
               reduced
                 ? { opacity: 0 }
-                : { opacity: 0, scale: 0.97, filter: 'blur(4px)' }
+                : { opacity: 0, scale: 0.96, filter: 'blur(5px)' }
             }
-            // OVERRIDE: canonical motion limit -> 380ms hero rack-focus [craft tier §5]
-            transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
+            // OVERRIDE: optical focus-lock calibration transition [craft tier §5]
+            transition={{ duration: 0.46, ease: EASE_OUT_EXPO }}
             className="relative flex h-[240px] w-[240px] items-center justify-center sm:h-[296px] sm:w-[296px] lg:h-[344px] lg:w-[344px]"
           >
             {/* Single gentle ambient lens breathing (pauses off-screen, on hover/focus, and under reduced motion) */}
@@ -212,6 +212,7 @@ export default function OpticalSpecimenStage({
             >
               <div
                 ref={targetRef}
+                data-cursor="hide"
                 onPointerEnter={handlePointerEnter}
                 onPointerMove={handlePointerMove}
                 onPointerLeave={handlePointerLeave}

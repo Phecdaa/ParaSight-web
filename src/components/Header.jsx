@@ -7,6 +7,7 @@ import {
   Microscope,
   RefreshCw,
 } from 'lucide-react';
+import MagneticButton from './MagneticButton.jsx';
 
 const STATUS_META = {
   checking: {
@@ -85,7 +86,7 @@ export default function Header({
             className="flex min-h-[36px] min-w-0 items-center gap-2 rounded-md sm:min-h-[34px] sm:gap-2.5"
           >
             <LeicaReticleLogo />
-            <span className="font-serif text-lg tracking-[-0.01em] text-[#FAFAF8] sm:text-xl">
+            <span className="font-serif text-xl font-medium tracking-[0.01em] text-[#FAFAF8] sm:text-2xl">
               ParaSight
             </span>
           </a>
@@ -236,8 +237,7 @@ export default function Header({
           </button>
 
           {isLanding && (
-            <button
-              type="button"
+            <MagneticButton
               onClick={onEnterWorkspace}
               className="btn-ivory group hidden !min-h-[36px] !px-4 !py-1.5 !text-xs sm:inline-flex"
             >
@@ -247,7 +247,7 @@ export default function Header({
                 strokeWidth={2}
                 aria-hidden="true"
               />
-            </button>
+            </MagneticButton>
           )}
         </div>
       </div>

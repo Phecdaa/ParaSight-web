@@ -8,6 +8,7 @@ export default function AnimatedNumber({
   decimals = 0,
   prefix = '',
   suffix = '',
+  decimalSeparator = '.',
   duration = 0.36,
   className = '',
 }) {
@@ -41,10 +42,12 @@ export default function AnimatedNumber({
     return () => controls.stop();
   }, [numericTarget, duration, reduced]);
 
-  const formatted =
+  const rawFormatted =
     decimals > 0
       ? Number(display).toFixed(decimals)
       : String(Math.round(display));
+  const formatted =
+    decimalSeparator !== '.' ? rawFormatted.replace('.', decimalSeparator) : rawFormatted;
 
   return (
     <span className={`tabular-metric ${className}`}>

@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'motion/react';
 import { ArrowRight, MoveHorizontal } from 'lucide-react';
+import MagneticButton from './MagneticButton.jsx';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 
@@ -15,7 +16,8 @@ const CHAPTERS = [
   {
     id: 'raw',
     step: '01',
-    heading: 'Satu apusan.',
+    headingPlain: 'Satu ',
+    headingItalic: 'apusan.',
     line: 'Bidang pandang apusan darah tipis pewarnaan Giemsa.',
     metric: '507×397 px · Monolayer',
     launchMode: 'smear',
@@ -25,7 +27,8 @@ const CHAPTERS = [
   {
     id: 'watershed',
     step: '02',
-    heading: 'Setiap sel dipetakan.',
+    headingPlain: 'Setiap sel ',
+    headingItalic: 'dipetakan.',
     line: 'Marker-Controlled Watershed memisahkan 28 eritrosit sekaligus.',
     metric: '11 terinfeksi · 17 normal · 39,3%',
     launchMode: 'smear',
@@ -35,7 +38,8 @@ const CHAPTERS = [
   {
     id: 'gradcam',
     step: '03',
-    heading: 'Fokus yang terlihat.',
+    headingPlain: 'Fokus yang ',
+    headingItalic: 'terlihat.',
     line: 'Grad-CAM menyorot cincin kromatin parasit di dalam sel.',
     metric: 'Keyakinan 99,8% · Sigmoid 0,002',
     launchMode: 'single',
@@ -267,8 +271,9 @@ export default function ScrollOpticalStory({ onLaunchSpecimen }) {
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
                     >
-                      <h2 className="font-serif text-6xl font-normal leading-[0.98] tracking-[-0.02em] text-[#FAFAF8] xl:text-7xl">
-                        {activeChapter.heading}
+                      <h2 className="font-serif text-6xl font-light leading-[0.95] tracking-[-0.02em] text-[#FAFAF8] xl:text-7xl">
+                        {activeChapter.headingPlain}
+                        <em className="italic font-light">{activeChapter.headingItalic}</em>
                       </h2>
                       <p className="mt-5 max-w-[34ch] text-base leading-relaxed text-[#9096A0]">
                         {activeChapter.line}
@@ -286,8 +291,7 @@ export default function ScrollOpticalStory({ onLaunchSpecimen }) {
                 </div>
 
                 <div className="mt-8">
-                  <button
-                    type="button"
+                  <MagneticButton
                     onClick={() =>
                       onLaunchSpecimen(activeChapter.launchMode, activeChapter.launchSampleId)
                     }
@@ -299,7 +303,7 @@ export default function ScrollOpticalStory({ onLaunchSpecimen }) {
                       strokeWidth={2}
                       aria-hidden="true"
                     />
-                  </button>
+                  </MagneticButton>
                 </div>
               </div>
 
@@ -407,8 +411,9 @@ export default function ScrollOpticalStory({ onLaunchSpecimen }) {
       {/* MOBILE (< lg) & REDUCED MOTION: Direct Interactive Darkroom Chapter Deck */}
       <div className={`${reduced ? 'block' : 'lg:hidden'} mx-auto w-full max-w-2xl px-4 py-16 sm:px-6`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-serif text-4xl font-normal tracking-[-0.02em] text-[#FAFAF8]">
-            {mobileChapter.heading}
+          <h2 className="font-serif text-4xl font-light tracking-[-0.02em] text-[#FAFAF8]">
+            {mobileChapter.headingPlain}
+            <em className="italic font-light">{mobileChapter.headingItalic}</em>
           </h2>
           <span className="font-mono text-[11px] text-[#9096A0]">Sampel referensi</span>
         </div>

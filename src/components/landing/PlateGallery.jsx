@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  AnimatePresence,
   motion,
-  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -55,13 +53,12 @@ const STORIES = [
   },
 ];
 
-function StoryCard({ chapter, onLaunch, onImageLoad, desktopHoverHandlers }) {
+function StoryCard({ chapter, onLaunch, onImageLoad }) {
   return (
     <button
       type="button"
       data-plate-card="true"
       onClick={() => onLaunch(chapter.mode, chapter.sampleId)}
-      {...desktopHoverHandlers}
       className="group flex w-[78vw] max-w-[330px] shrink-0 cursor-pointer flex-col text-left focus-visible:rounded-lg sm:w-[400px] sm:max-w-none lg:w-[440px]"
     >
       <div className="w-full overflow-hidden rounded-[6px] bg-white p-4 shadow-[0_1px_2px_rgba(11,12,14,0.06),0_28px_56px_-26px_rgba(11,12,14,0.16)] transition-shadow duration-200 group-hover:shadow-[0_16px_40px_-16px_rgba(11,12,14,0.26)] sm:p-5">
@@ -97,12 +94,6 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
   const [distance, setDistance] = useState(1100);
   const [activeIndex, setActiveIndex] = useState(1);
 
-  const [cursorHovered, setCursorHovered] = useState(false);
-  const rawX = useMotionValue(-120);
-  const rawY = useMotionValue(-120);
-  const sx = useSpring(rawX, { stiffness: 420, damping: 32, mass: 0.35 });
-  const sy = useSpring(rawY, { stiffness: 420, damping: 32, mass: 0.35 });
-
   const measure = useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -135,48 +126,9 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
   const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
   const watermarkX = useTransform(scrollYProgress, [0, 1], ['8vw', '-8vw']);
 
-  // Lando-inspired scroll-velocity momentum skew
   const scrollVel = useVelocity(scrollYProgress);
   const rawSkew = useTransform(scrollVel, [-1.4, 0, 1.4], [2.4, 0, -2.4]);
   const skewX = useSpring(rawSkew, { stiffness: 260, damping: 28 });
-
-  useEffect(() => {
-    const handleMove = (e) => {
-      if (e.pointerType === 'touch') return;
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      const onPlate = el instanceof Element && Boolean(el.closest('[data-plate-card="true"]'));
-      if (onPlate) {
-        rawX.set(e.clientX);
-        rawY.set(e.clientY);
-      }
-      setCursorHovered((prev) => (prev === onPlate ? prev : onPlate));
-    };
-
-    const handleLeaveDoc = () => setCursorHovered(false);
-
-    window.addEventListener('pointermove', handleMove, { passive: true });
-    document.addEventListener('mouseleave', handleLeaveDoc);
-    return () => {
-      window.removeEventListener('pointermove', handleMove);
-      document.removeEventListener('mouseleave', handleLeaveDoc);
-    };
-  }, [rawX, rawY]);
-
-  const hoverHandlers = {
-    onPointerEnter: (e) => {
-      if (e.pointerType === 'touch') return;
-      rawX.set(e.clientX);
-      rawY.set(e.clientY);
-      setCursorHovered(true);
-    },
-    onPointerMove: (e) => {
-      if (e.pointerType === 'touch') return;
-      rawX.set(e.clientX);
-      rawY.set(e.clientY);
-      setCursorHovered(true);
-    },
-    onPointerLeave: () => setCursorHovered(false),
-  };
 
   return (
     <div
@@ -184,26 +136,6 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
       style={{ height: `calc(${distance}px + 100vh)` }}
       className="relative"
     >
-      {/* Floating "Buka" circle cursor over story plates */}
-      <AnimatePresence>
-        {cursorHovered && (
-          <motion.div
-            key="gallery-buka-cursor"
-            aria-hidden="true"
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.6 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            style={{ x: sx, y: sy, willChange: 'transform, opacity' }}
-            className="pointer-events-none fixed left-0 top-0 z-[55]"
-          >
-            <div className="flex h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#0B0C0E] text-xs font-medium text-white shadow-xl">
-              Buka
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <div className="stone-stage-bg sticky top-[57px] flex h-[calc(100vh-57px)] flex-col justify-between overflow-hidden rounded-t-[36px] pb-7 pt-8 sm:rounded-t-[52px]">
         {/* Giant Parallax Background Watermark Numeral */}
         <motion.span
@@ -236,7 +168,6 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
                 chapter={chapter}
                 onLaunch={onLaunchSpecimen}
                 onImageLoad={measure}
-                desktopHoverHandlers={hoverHandlers}
               />
             ))}
           </motion.div>
@@ -268,11 +199,7 @@ function StaticHorizontalGallery({ onLaunchSpecimen }) {
       <div className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-6 sm:px-8">
         {STORIES.map((chapter) => (
           <div key={chapter.roman} className="shrink-0 snap-center">
-            <StoryCard
-              chapter={chapter}
-              onLaunch={onLaunchSpecimen}
-              desktopHoverHandlers={{}}
-            />
+            <StoryCard chapter={chapter} onLaunch={onLaunchSpecimen} />
           </div>
         ))}
       </div>

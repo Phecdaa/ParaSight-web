@@ -146,21 +146,72 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
           </button>
         </motion.div>
 
-        {/* Quiet Closing Invitation */}
-        <div className="mt-24 flex flex-wrap items-end justify-between gap-6 border-t border-black/[0.09] pt-14 sm:mt-28">
-          <h2 className="font-display text-[clamp(4rem,12vw,9.5rem)] font-semibold leading-[0.84] tracking-[-0.06em] text-[#0B0C0E]">
-            <KineticWord text="Mulai." />
-          </h2>
+        {/* Architectural Dark-Ink Bento Finale Card (Zero dead space beneath 2 Mode Portals) */}
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+          className="relative mt-6 overflow-hidden rounded-[28px] bg-[#0B0C0E] p-8 text-[#F5F5F2] shadow-[0_28px_64px_-28px_rgba(11,12,14,0.45)] sm:p-12 lg:p-14"
+        >
+          {/* Ambient Crimson Depth Glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 88% 85%, rgba(179, 36, 95, 0.28), transparent 55%)',
+            }}
+          />
 
-          <MagneticButton onClick={onEnterWorkspace} className="btn-ink group">
-            <span>Masuk laboratorium</span>
-            <ArrowRight
-              className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-              strokeWidth={2}
-              aria-hidden="true"
+          {/* Subtle Topographic Optical Rings */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 600 400"
+            fill="none"
+            className="pointer-events-none absolute -right-12 top-1/2 h-[140%] w-auto -translate-y-1/2 select-none"
+          >
+            <circle cx="360" cy="200" r="190" stroke="rgba(245, 245, 242, 0.07)" strokeWidth="1" />
+            <circle cx="360" cy="200" r="130" stroke="rgba(245, 245, 242, 0.08)" strokeWidth="1" />
+            <circle
+              cx="360"
+              cy="200"
+              r="72"
+              stroke="rgba(179, 36, 95, 0.24)"
+              strokeWidth="1"
+              strokeDasharray="4 6"
             />
-          </MagneticButton>
-        </div>
+          </svg>
+
+          <div className="relative z-10 flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/45 sm:text-[11px]">
+            <span>03 // LABORATORIUM OPTIK</span>
+            <span className="hidden sm:inline">YOLOv8n · MOBILENETV2 · GRAD-CAM</span>
+          </div>
+
+          <div className="relative z-10 mt-10 flex flex-col items-start justify-between gap-8 sm:mt-14 md:flex-row md:items-end">
+            <div>
+              <h2 className="font-display text-[clamp(3.5rem,9vw,6.75rem)] font-semibold leading-[0.86] tracking-[-0.05em] text-white">
+                <KineticWord text="Mulai." />
+              </h2>
+              <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-white/65">
+                Uji langsung spesimen referensi atau unggah citra apusan darah di ruang instrumen
+                interaktif.
+              </p>
+            </div>
+
+            <MagneticButton
+              onClick={onEnterWorkspace}
+              className="group inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F5F5F2] px-6 text-sm font-medium text-[#0B0C0E] transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.985]"
+            >
+              <span>Masuk laboratorium</span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </MagneticButton>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

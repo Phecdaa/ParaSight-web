@@ -1,34 +1,23 @@
 import { motion } from 'motion/react';
-import {
-  ArrowRight,
-  BookOpen,
-  Grid2x2,
-  Loader2,
-  Microscope,
-  RefreshCw,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, Grid2x2, Microscope } from 'lucide-react';
 import MagneticButton from './MagneticButton.jsx';
 
 const STATUS_META = {
   checking: {
-    dot: 'bg-amber-600',
-    spin: true,
-    label: 'Menghubungkan',
+    dot: 'bg-amber-500 animate-pulse',
+    label: 'Sync',
   },
   ready: {
     dot: 'bg-[#0F8A5F]',
-    spin: false,
-    label: 'Server siap',
+    label: 'Online',
   },
   'no-model': {
-    dot: 'bg-amber-600',
-    spin: false,
-    label: 'Memuat model',
+    dot: 'bg-amber-500 animate-pulse',
+    label: 'Sync',
   },
   down: {
     dot: 'bg-[#B3245F]',
-    spin: false,
-    label: 'Server tidur',
+    label: 'Offline',
   },
 };
 
@@ -174,43 +163,20 @@ export default function Header({
           </div>
         )}
 
-        {/* Right: Server Status Chip, Guide & Primary CTA */}
+        {/* Right: Minimalist Status Pill, Guide & Primary CTA */}
         <div className="order-2 flex shrink-0 items-center gap-1.5 sm:order-3 sm:gap-2">
-          <div
+          <button
+            type="button"
+            onClick={onRecheck}
             role="status"
             aria-live="polite"
-            aria-label={status.label}
-            title={status.label}
-            className="inline-flex h-8 min-w-[32px] items-center justify-center gap-2 rounded-full border border-black/[0.09] bg-white px-2 text-[11px] font-medium text-[#3A3D42] sm:h-auto sm:min-h-[34px] sm:px-3 sm:py-1"
+            aria-label={`Status server: ${status.label}. Klik untuk periksa ulang`}
+            title={`Server ${status.label} — klik untuk cek ulang`}
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white/80 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[#3A3D42] transition-colors duration-150 hover:border-black/[0.2] hover:text-[#0B0C0E] sm:h-[34px] sm:w-auto sm:px-3"
           >
-            {status.spin ? (
-              <Loader2 className="h-3 w-3 animate-spin text-amber-600" strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <span className={`h-2 w-2 rounded-full ${status.dot}`} aria-hidden="true" />
-            )}
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${status.dot}`} aria-hidden="true" />
             <span className="hidden sm:inline">{status.label}</span>
-          </div>
-
-          {health.state === 'down' && onRecheck ? (
-            <button
-              type="button"
-              onClick={onRecheck}
-              className="btn-tool !min-h-[32px] !rounded-full !px-2.5 sm:!min-h-[34px] sm:!px-3"
-            >
-              <RefreshCw className="h-3.5 w-3.5 text-[#B3245F]" strokeWidth={1.85} aria-hidden="true" />
-              <span className="hidden sm:inline">Bangunkan</span>
-            </button>
-          ) : health.state !== 'checking' && onRecheck ? (
-            <button
-              type="button"
-              onClick={onRecheck}
-              aria-label="Periksa ulang status server"
-              title="Periksa ulang status server"
-              className="btn-tool hidden !min-h-[34px] !w-[34px] !rounded-full !p-0 sm:inline-flex"
-            >
-              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
-            </button>
-          ) : null}
+          </button>
 
           <button
             type="button"

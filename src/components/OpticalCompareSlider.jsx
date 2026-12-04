@@ -42,7 +42,8 @@ export default function OpticalCompareSlider({
   return (
     <div className="select-none space-y-3">
       <div
-        className={`mx-auto max-w-full overflow-auto rounded-xl border border-white/[0.1] bg-[#050607] ${
+        data-lenis-prevent
+        className={`mx-auto max-w-full overflow-auto rounded-xl bg-[#0B0C0E] shadow-[0_12px_32px_-16px_rgba(11,12,14,0.35)] ${
           compact ? 'max-h-[300px] p-2' : 'max-h-[420px] p-3'
         }`}
       >
@@ -52,7 +53,7 @@ export default function OpticalCompareSlider({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="relative mx-auto select-none overflow-hidden rounded-lg bg-[#050607] touch-none cursor-ew-resize"
+          className="relative mx-auto select-none overflow-hidden rounded-lg bg-[#0B0C0E] touch-none cursor-ew-resize"
           style={{
             width: `${frameSize}px`,
             height: `${frameSize}px`,
@@ -75,21 +76,21 @@ export default function OpticalCompareSlider({
             style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
           />
 
-          <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-white/15 bg-[#050607]/85 px-2 py-0.5 font-mono text-[10px] font-medium text-[#FAFAF8]">
+          <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-black/[0.09] bg-white/95 px-2 py-0.5 font-mono text-[10px] font-medium text-[#0B0C0E] shadow-sm">
             Asli
           </span>
-          <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-[#E11D48] px-2 py-0.5 font-mono text-[10px] font-medium text-white">
+          <span className="pointer-events-none absolute right-2 top-2 rounded-full bg-[#B3245F] px-2 py-0.5 font-mono text-[10px] font-medium text-white shadow-sm">
             Grad-CAM
           </span>
 
-          {/* Split hairline & Leica handle */}
+          {/* Split hairline & Ink handle */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 z-10 w-px bg-[#FAFAF8] shadow-[0_0_12px_rgba(250,250,248,0.5)]"
+            className="pointer-events-none absolute inset-y-0 z-10 w-px bg-white shadow"
             style={{ left: `${position}%` }}
           >
             <div
-              className={`absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-[#050607] text-[#FAFAF8] shadow-xl ${
+              className={`absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#0B0C0E] text-white shadow-md ${
                 compact ? 'h-7 w-7' : 'h-9 w-9'
               }`}
             >
@@ -100,7 +101,7 @@ export default function OpticalCompareSlider({
       </div>
 
       <div className={`mx-auto flex items-center gap-3 ${compact ? 'max-w-full' : 'max-w-md'}`}>
-        <label htmlFor={sliderId} className="shrink-0 font-mono text-[11px] text-[#9096A0]">
+        <label htmlFor={sliderId} className="shrink-0 font-mono text-[11px] text-[#6E7178]">
           Geser
         </label>
         <input
@@ -112,9 +113,9 @@ export default function OpticalCompareSlider({
           aria-label="Posisi pembatas perbandingan Citra Asli dan Grad-CAM"
           aria-valuetext={`${position}% citra asli, ${100 - position}% Grad-CAM`}
           onChange={(e) => setPosition(Number(e.target.value))}
-          className="optical-range flex-1"
+          className="gallery-range flex-1"
         />
-        <span className="tabular-metric w-9 text-right font-mono text-[11px] text-[#FAFAF8]">
+        <span className="tabular-metric w-9 text-right font-mono text-[11px] text-[#6E7178]">
           {position}%
         </span>
       </div>

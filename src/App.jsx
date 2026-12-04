@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { getHealth, predict } from './services/api.js';
 import Header from './components/Header.jsx';
 import LandingPage from './components/LandingPage.jsx';
@@ -8,8 +8,6 @@ import ResultPanel from './components/ResultPanel.jsx';
 import GradcamInspector from './components/GradcamInspector.jsx';
 import SessionQueue from './components/SessionQueue.jsx';
 import GuideAndDisclaimer from './components/GuideAndDisclaimer.jsx';
-import IrisApertureTransition from './components/IrisApertureTransition.jsx';
-import OpticalCursor from './components/OpticalCursor.jsx';
 
 export const SPECIMEN_SAMPLES = {
   single: [
@@ -44,6 +42,7 @@ export const SPECIMEN_SAMPLES = {
 
 const ACCEPT = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_BYTES = 5 * 1024 * 1024;
+const VIEW_EASE = [0.16, 1, 0.3, 1];
 
 function getViewFromHash() {
   if (typeof window === 'undefined') return 'landing';
@@ -51,6 +50,7 @@ function getViewFromHash() {
 }
 
 export default function App() {
+  const reduced = useReducedMotion();
   const [activeView, setActiveView] = useState(getViewFromHash);
   const [health, setHealth] = useState({ state: 'checking' });
   const [mode, setMode] = useState('single');
@@ -66,16 +66,13 @@ export default function App() {
   const [stagedFile, setStagedFile] = useState(null);
   const [stagedPreviewUrl, setStagedPreviewUrl] = useState('');
   const [selectedSample, setSelectedSample] = useState(SPECIMEN_SAMPLES.single[0]);
-  const [irisState, setIrisState] = useState({ active: false, phase: 'closing', label: '' });
 
   const itemUrlsRef = useRef([]);
   const lastAttemptRef = useRef(null);
-  const irisTimersRef = useRef([]);
 
   useEffect(() => {
     return () => {
       itemUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
-      irisTimersRef.current.forEach((t) => clearTimeout(t));
     };
   }, []);
 
@@ -153,45 +150,14 @@ export default function App() {
     };
   }, []);
 
-  const navigateTo = useCallback(
-    (view) => {
-      const targetHash = view === 'workspace' ? '#skrining' : '#beranda';
-      const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-      // Skip shutter if already on target view or under reduced motion
-      if (view === activeView || prefersReduced) {
-        if (window.location.hash !== targetHash) {
-          window.location.hash = targetHash;
-        }
-        setActiveView(view);
-        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
-        return;
-      }
-
-      // Clear any previous transition timers
-      irisTimersRef.current.forEach((t) => clearTimeout(t));
-      irisTimersRef.current = [];
-
-      const label = view === 'workspace' ? 'MEMBUKA LABORATORIUM' : 'KEMBALI KE BERANDA';
-      setIrisState({ active: true, phase: 'closing', label });
-
-      const t1 = setTimeout(() => {
-        if (window.location.hash !== targetHash) {
-          window.location.hash = targetHash;
-        }
-        setActiveView(view);
-        window.scrollTo({ top: 0, behavior: 'auto' });
-        setIrisState({ active: true, phase: 'opening', label });
-      }, 240);
-
-      const t2 = setTimeout(() => {
-        setIrisState({ active: false, phase: 'closing', label: '' });
-      }, 540);
-
-      irisTimersRef.current = [t1, t2];
-    },
-    [activeView]
-  );
+  const navigateTo = useCallback((view) => {
+    const targetHash = view === 'workspace' ? '#skrining' : '#beranda';
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const scrollMobileToStage = useCallback(() => {
     if (typeof window === 'undefined' || window.innerWidth >= 1024) return;
@@ -377,10 +343,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-[#050607] text-[#FAFAF8]">
+      <div className="flex min-h-screen flex-col bg-[#F5F5F2] text-[#0B0C0E]">
         <a
           href={activeView === 'workspace' ? '#optical-stage' : '#main-content'}
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-[#FAFAF8] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#050607]"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-[#0B0C0E] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-white"
         >
           {activeView === 'workspace' ? 'Langsung ke ruang mikroskop' : 'Langsung ke konten utama'}
         </a>
@@ -396,82 +362,112 @@ export default function App() {
           onEnterWorkspace={() => navigateTo('workspace')}
         />
 
-        {activeView === 'landing' ? (
-          <main id="main-content" className="flex-1">
-            <LandingPage
-              onEnterWorkspace={() => navigateTo('workspace')}
-              onLaunchSpecimen={handleLaunchSpecimen}
-            />
-          </main>
-        ) : (
-          <main
-            id="main-content"
-            className="grid flex-1 grid-cols-1 bg-[#090B0E] lg:grid-cols-[324px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
-          >
-            <UploadPanel
-              mode={mode}
-              samples={SPECIMEN_SAMPLES[mode]}
-              selectedSample={selectedSample}
-              stagedFile={stagedFile}
-              stagedPreviewUrl={stagedPreviewUrl}
-              onStageFile={handleStageFile}
-              onClearStaged={handleClearStaged}
-              onSelectSample={handleSelectSample}
-              onAnalyze={handleAnalyzeActiveStage}
-              onRetry={handleRetry}
-              canRetry={canRetry}
-              loading={loading}
-              elapsedSeconds={elapsedSeconds}
-              error={error}
-              sleeping={health.state === 'down'}
-              onWakeServer={checkHealth}
-              className="graphite-rail order-1 lg:col-start-1 lg:row-start-1"
-            />
-
-            <section
-              id="optical-stage"
-              aria-label="Ruang mikroskop optik dan inspektor Grad-CAM"
-              aria-live="polite"
-              className="order-2 flex min-w-0 flex-1 scroll-mt-4 flex-col bg-[#0D0F12] lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        <AnimatePresence mode="wait" initial={false}>
+          {activeView === 'landing' ? (
+            <motion.main
+              key="landing"
+              id="main-content"
+              initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(6px)' }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                transitionEnd: { filter: 'none', transform: 'none' },
+              }}
+              exit={reduced ? undefined : { opacity: 0, y: -12, filter: 'blur(4px)' }}
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : { duration: 0.34, ease: VIEW_EASE }
+              }
+              className="flex-1"
             >
-              <ResultPanel
+              <LandingPage
+                onEnterWorkspace={() => navigateTo('workspace')}
+                onLaunchSpecimen={handleLaunchSpecimen}
+              />
+            </motion.main>
+          ) : (
+            <motion.main
+              key="workspace"
+              id="main-content"
+              initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(6px)' }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                filter: 'blur(0px)',
+                transitionEnd: { filter: 'none', transform: 'none' },
+              }}
+              exit={reduced ? undefined : { opacity: 0, y: -12, filter: 'blur(4px)' }}
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : { duration: 0.34, ease: VIEW_EASE }
+              }
+              className="grid flex-1 grid-cols-1 bg-[#F5F5F2] lg:grid-cols-[324px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
+            >
+              <UploadPanel
                 mode={mode}
-                item={active}
-                stagePreview={stagePreview}
+                samples={SPECIMEN_SAMPLES[mode]}
+                selectedSample={selectedSample}
+                stagedFile={stagedFile}
+                stagedPreviewUrl={stagedPreviewUrl}
+                onStageFile={handleStageFile}
+                onClearStaged={handleClearStaged}
+                onSelectSample={handleSelectSample}
+                onAnalyze={handleAnalyzeActiveStage}
+                onRetry={handleRetry}
+                canRetry={canRetry}
                 loading={loading}
                 elapsedSeconds={elapsedSeconds}
-                selectedCellIndex={selectedCellIndex}
-                onSelectCell={setSelectedCellIndex}
-                onDropFile={handleStageFile}
+                error={error}
+                sleeping={health.state === 'down'}
+                onWakeServer={checkHealth}
+                className="order-1 border-b border-black/[0.07] bg-[#F5F5F2] lg:col-start-1 lg:row-start-1 lg:border-b-0 lg:border-r"
               />
-              {active && (
-                <div className="border-t border-white/[0.08]">
-                  <GradcamInspector
-                    item={active}
-                    selectedCellIndex={selectedCellIndex}
-                    onSelectCell={setSelectedCellIndex}
-                  />
-                </div>
-              )}
-            </section>
 
-            <SessionQueue
-              items={items}
-              activeId={activeId}
-              onSelect={handleSelectItem}
-              className="graphite-rail order-3 border-t border-white/[0.08] lg:col-start-1 lg:row-start-2 lg:border-t-0"
-            />
-          </main>
-        )}
+              <section
+                id="optical-stage"
+                aria-label="Ruang mikroskop optik dan inspektor Grad-CAM"
+                aria-live="polite"
+                className="order-2 flex min-w-0 flex-1 scroll-mt-4 flex-col bg-white lg:col-start-2 lg:row-span-2 lg:row-start-1"
+              >
+                <ResultPanel
+                  mode={mode}
+                  item={active}
+                  stagePreview={stagePreview}
+                  loading={loading}
+                  elapsedSeconds={elapsedSeconds}
+                  selectedCellIndex={selectedCellIndex}
+                  onSelectCell={setSelectedCellIndex}
+                  onDropFile={handleStageFile}
+                />
+                {active && (
+                  <div className="border-t border-black/[0.08]">
+                    <GradcamInspector
+                      item={active}
+                      selectedCellIndex={selectedCellIndex}
+                      onSelectCell={setSelectedCellIndex}
+                    />
+                  </div>
+                )}
+              </section>
+
+              <SessionQueue
+                items={items}
+                activeId={activeId}
+                onSelect={handleSelectItem}
+                className="order-3 border-t border-black/[0.07] bg-[#F5F5F2] lg:col-start-1 lg:row-start-2 lg:border-r"
+              />
+            </motion.main>
+          )}
+        </AnimatePresence>
 
         <GuideAndDisclaimer
           open={guideOpen}
           onOpen={() => setGuideOpen(true)}
           onClose={() => setGuideOpen(false)}
         />
-
-        <IrisApertureTransition state={irisState} />
-        <OpticalCursor />
       </div>
     </MotionConfig>
   );

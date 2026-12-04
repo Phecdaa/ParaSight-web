@@ -8,20 +8,20 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
   return (
     <div className={`px-5 pb-6 pt-3 sm:px-6 ${className}`}>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="font-mono text-[11px] font-medium text-[#9096A0]">
+        <h2 className="font-mono text-[11px] font-medium text-[#6E7178]">
           Riwayat sesi
         </h2>
-        <span className="tabular-metric rounded-full border border-white/12 px-2 py-0.5 font-mono text-[11px] text-[#9096A0]">
+        <span className="tabular-metric rounded-full border border-black/[0.09] bg-white px-2 py-0.5 font-mono text-[11px] text-[#6E7178]">
           {items.length}
         </span>
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/[0.1] px-3.5 py-4 text-center">
-          <p className="text-xs text-[#9096A0]">Belum ada analisis.</p>
+        <div className="rounded-xl border border-dashed border-black/[0.12] bg-white/50 px-3.5 py-4 text-center">
+          <p className="text-xs text-[#6E7178]">Belum ada analisis.</p>
         </div>
       ) : (
-        <ul className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
+        <ul data-lenis-prevent className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
           <AnimatePresence initial={false}>
             {items.map((item) => {
               const isSmear = item.result.mode === 'smear';
@@ -51,23 +51,23 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
                   >
                     {active ? (
                       <motion.span
-                        layoutId="darkroom-session-active"
+                        layoutId="gallery-session-active"
                         transition={SPRING_SMOOTH}
-                        className="graphite-slot-active absolute inset-0 rounded-xl"
+                        className="absolute inset-0 rounded-xl border border-[#0B0C0E] bg-white shadow-[0_8px_20px_-12px_rgba(11,12,14,0.25)]"
                         aria-hidden="true"
                       />
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="graphite-slot absolute inset-0 rounded-xl"
+                        className="absolute inset-0 rounded-xl border border-black/[0.08] bg-white transition-colors duration-150 group-hover:border-black/[0.18]"
                       />
                     )}
 
                     <div
                       className={`relative z-10 h-9 w-9 shrink-0 overflow-hidden ${
                         isSmear
-                          ? 'rounded-lg border border-white/15 bg-[#050607]'
-                          : 'rounded-full border border-white/15 bg-[#050607] p-0.5'
+                          ? 'rounded-lg border border-black/[0.09] bg-white'
+                          : 'rounded-full border border-black/[0.09] bg-[#0B0C0E] p-0.5'
                       }`}
                     >
                       <img
@@ -79,8 +79,8 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
                     </div>
 
                     <div className="relative z-10 min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[#FAFAF8]">{item.name}</p>
-                      <p className="mt-0.5 text-[11px] text-[#9096A0]">
+                      <p className="truncate text-xs font-medium text-[#0B0C0E]">{item.name}</p>
+                      <p className="mt-0.5 text-[11px] text-[#6E7178]">
                         {isSmear ? 'Multi-Sel' : 'Sel Tunggal'} ·{' '}
                         <span className="tabular-metric font-mono">
                           {item.time.toLocaleTimeString('id-ID', {
@@ -94,8 +94,8 @@ export default function SessionQueue({ items, activeId, onSelect, className = ''
                     <span
                       className={`relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium tabular-metric ${
                         isInfected
-                          ? 'border-[#FB7185]/35 bg-[#E11D48]/15 text-[#FDA4AF]'
-                          : 'border-[#34D399]/35 bg-[#10B981]/15 text-[#6EE7B7]'
+                          ? 'border-[#B3245F]/25 bg-[#B3245F]/[0.08] text-[#9E1F53]'
+                          : 'border-[#0F8A5F]/25 bg-[#0F8A5F]/[0.08] text-[#0B7350]'
                       }`}
                     >
                       {isInfected ? (

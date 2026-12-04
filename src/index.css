@@ -113,6 +113,44 @@
   .tabular-metric {
     font-variant-numeric: tabular-nums;
   }
+
+  .porcelain-stage-bg {
+    background-color: #f5f5f2;
+    background-image:
+      radial-gradient(
+        circle at 50% 48%,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(245, 245, 242, 0.4) 52%,
+        rgba(226, 225, 218, 0.65) 100%
+      ),
+      radial-gradient(rgba(11, 12, 14, 0.055) 0.75px, transparent 0.75px);
+    background-size: 100% 100%, 24px 24px;
+  }
+
+  .stone-stage-bg {
+    background-color: #ecece8;
+    background-image:
+      radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.55) 0%, transparent 65%),
+      radial-gradient(rgba(11, 12, 14, 0.05) 0.75px, transparent 0.75px);
+    background-size: 100% 100%, 24px 24px;
+  }
+
+  .sculpture-studio-shadow {
+    background: radial-gradient(
+      circle at 50% 52%,
+      rgba(11, 12, 14, 0.16) 0%,
+      rgba(179, 36, 95, 0.08) 32%,
+      rgba(11, 12, 14, 0.04) 54%,
+      transparent 72%
+    );
+    filter: blur(18px);
+  }
+
+  .hero-front-word {
+    text-shadow:
+      0 2px 18px rgba(245, 245, 242, 0.85),
+      0 12px 40px rgba(11, 12, 14, 0.12);
+  }
 }
 
 /* Circular dark specimen disc for single-cell cutouts */

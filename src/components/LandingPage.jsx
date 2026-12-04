@@ -10,10 +10,7 @@ export default function LandingPage({ onEnterWorkspace, onLaunchSpecimen }) {
   return (
     <div className="flex flex-col bg-[#F5F5F2] text-[#0B0C0E]">
       <ScrollProgress />
-      <HeroDevelop
-        onEnterWorkspace={onEnterWorkspace}
-        onLaunchSpecimen={onLaunchSpecimen}
-      />
+      <HeroDevelop />
       <PlateGallery onLaunchSpecimen={onLaunchSpecimen} />
       <NumbersAndModes
         onEnterWorkspace={onEnterWorkspace}

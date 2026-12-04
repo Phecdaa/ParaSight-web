@@ -65,28 +65,35 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-[#F5F5F2]/80 text-[#0B0C0E] backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6">
+      <div
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-x-2 px-3.5 py-2 sm:gap-x-3 sm:px-6 sm:py-2.5 ${
+          isLanding ? 'flex-nowrap' : 'flex-wrap gap-y-2'
+        }`}
+      >
         {/* Left: Mark + Wordmark + Nav Pills */}
-        <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-5">
           <a
             href="#beranda"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('landing');
             }}
-            className="flex min-h-[36px] min-w-0 items-center gap-2 rounded-md sm:min-h-[34px]"
+            className="flex min-h-[34px] min-w-0 items-center gap-1.5 rounded-md sm:gap-2"
           >
             <GalleryMarkLogo />
-            <span className="font-display text-[17px] font-semibold tracking-tight text-[#0B0C0E]">
+            <span className="font-display text-[16px] font-semibold tracking-tight text-[#0B0C0E] sm:text-[17px]">
               ParaSight
             </span>
           </a>
 
           <nav aria-label="Navigasi utama" className="flex items-center gap-0.5 sm:gap-1">
-            {[
-              { id: 'landing', href: '#beranda', label: 'Beranda', shortLabel: 'Beranda' },
-              { id: 'workspace', href: '#skrining', label: 'Laboratorium', shortLabel: 'Lab' },
-            ].map((link) => {
+            {(isLanding
+              ? [{ id: 'landing', href: '#beranda', label: 'Beranda', shortLabel: 'Beranda' }]
+              : [
+                  { id: 'landing', href: '#beranda', label: 'Beranda', shortLabel: 'Beranda' },
+                  { id: 'workspace', href: '#skrining', label: 'Laboratorium', shortLabel: 'Lab' },
+                ]
+            ).map((link) => {
               const active = activeView === link.id;
               return (
                 <a
@@ -97,7 +104,7 @@ export default function Header({
                     e.preventDefault();
                     onNavigate(link.id);
                   }}
-                  className={`relative inline-flex min-h-[36px] items-center rounded-full px-3 text-xs font-medium transition-colors duration-150 sm:min-h-[32px] sm:px-3.5 ${
+                  className={`relative inline-flex min-h-[32px] items-center rounded-full px-2.5 text-xs font-medium transition-colors duration-150 sm:px-3.5 ${
                     active ? 'text-white' : 'text-[#6E7178] hover:text-[#0B0C0E]'
                   }`}
                 >
@@ -118,7 +125,7 @@ export default function Header({
             {isLanding && (
               <a
                 href="#cerita"
-                className="hidden min-h-[32px] items-center rounded-full px-3 text-xs font-medium text-[#6E7178] transition-colors duration-150 hover:text-[#0B0C0E] lg:inline-flex"
+                className="hidden min-h-[32px] items-center rounded-full px-3 text-xs font-medium text-[#6E7178] transition-colors duration-150 hover:text-[#0B0C0E] sm:inline-flex"
               >
                 Cerita
               </a>
@@ -168,13 +175,13 @@ export default function Header({
         )}
 
         {/* Right: Server Status Chip, Guide & Primary CTA */}
-        <div className="order-2 flex items-center gap-1.5 sm:order-3 sm:gap-2">
+        <div className="order-2 flex shrink-0 items-center gap-1.5 sm:order-3 sm:gap-2">
           <div
             role="status"
             aria-live="polite"
             aria-label={status.label}
             title={status.label}
-            className="inline-flex min-h-[34px] items-center gap-2 rounded-full border border-black/[0.09] bg-white px-2.5 py-1 text-[11px] font-medium text-[#3A3D42] sm:px-3"
+            className="inline-flex h-8 min-w-[32px] items-center justify-center gap-2 rounded-full border border-black/[0.09] bg-white px-2 text-[11px] font-medium text-[#3A3D42] sm:h-auto sm:min-h-[34px] sm:px-3 sm:py-1"
           >
             {status.spin ? (
               <Loader2 className="h-3 w-3 animate-spin text-amber-600" strokeWidth={2} aria-hidden="true" />
@@ -188,7 +195,7 @@ export default function Header({
             <button
               type="button"
               onClick={onRecheck}
-              className="btn-tool !min-h-[34px] !rounded-full !px-3"
+              className="btn-tool !min-h-[32px] !rounded-full !px-2.5 sm:!min-h-[34px] sm:!px-3"
             >
               <RefreshCw className="h-3.5 w-3.5 text-[#B3245F]" strokeWidth={1.85} aria-hidden="true" />
               <span className="hidden sm:inline">Bangunkan</span>
@@ -210,7 +217,7 @@ export default function Header({
             onClick={onOpenGuide}
             aria-label="Buka panduan interpretasi"
             title="Panduan Interpretasi"
-            className="btn-tool !min-h-[36px] !w-[36px] !rounded-full !p-0 sm:!min-h-[34px] sm:!w-[34px]"
+            className="btn-tool !h-8 !min-h-[32px] !w-8 !rounded-full !p-0 sm:!min-h-[34px] sm:!w-[34px]"
           >
             <BookOpen className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
           </button>
@@ -218,9 +225,10 @@ export default function Header({
           {isLanding && (
             <MagneticButton
               onClick={onEnterWorkspace}
-              className="btn-ink group hidden !min-h-[36px] !px-4 !text-xs sm:inline-flex"
+              className="btn-ink group !min-h-[32px] !px-3 !text-xs sm:!min-h-[36px] sm:!px-4"
             >
-              <span>Mulai skrining</span>
+              <span className="sm:hidden">Lab</span>
+              <span className="hidden sm:inline">Laboratorium</span>
               <ArrowRight
                 className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
                 strokeWidth={2}

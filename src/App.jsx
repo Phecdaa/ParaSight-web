@@ -8,6 +8,7 @@ import ResultPanel from './components/ResultPanel.jsx';
 import GradcamInspector from './components/GradcamInspector.jsx';
 import SessionQueue from './components/SessionQueue.jsx';
 import GuideAndDisclaimer from './components/GuideAndDisclaimer.jsx';
+import ViewTransitionWipe from './components/ViewTransitionWipe.jsx';
 
 export const SPECIMEN_SAMPLES = {
   single: [
@@ -66,13 +67,16 @@ export default function App() {
   const [stagedFile, setStagedFile] = useState(null);
   const [stagedPreviewUrl, setStagedPreviewUrl] = useState('');
   const [selectedSample, setSelectedSample] = useState(SPECIMEN_SAMPLES.single[0]);
+  const [wipePhase, setWipePhase] = useState('idle');
 
   const itemUrlsRef = useRef([]);
   const lastAttemptRef = useRef(null);
+  const wipeTimersRef = useRef([]);
 
   useEffect(() => {
     return () => {
       itemUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+      wipeTimersRef.current.forEach((id) => clearTimeout(id));
     };
   }, []);
 
@@ -150,14 +154,45 @@ export default function App() {
     };
   }, []);
 
-  const navigateTo = useCallback((view) => {
-    const targetHash = view === 'workspace' ? '#skrining' : '#beranda';
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
-    }
-    setActiveView(view);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+  const navigateTo = useCallback(
+    (view) => {
+      if (view === activeView) {
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        return;
+      }
+
+      const targetHash = view === 'workspace' ? '#skrining' : '#beranda';
+
+      if (reduced) {
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        }
+        setActiveView(view);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      wipeTimersRef.current.forEach((id) => clearTimeout(id));
+      wipeTimersRef.current = [];
+      setWipePhase('covering');
+
+      const swapTimer = setTimeout(() => {
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        }
+        setActiveView(view);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        setWipePhase('revealing');
+      }, 210);
+
+      const doneTimer = setTimeout(() => {
+        setWipePhase('idle');
+      }, 450);
+
+      wipeTimersRef.current = [swapTimer, doneTimer];
+    },
+    [activeView, reduced]
+  );
 
   const scrollMobileToStage = useCallback(() => {
     if (typeof window === 'undefined' || window.innerWidth >= 1024) return;
@@ -468,6 +503,7 @@ export default function App() {
           onOpen={() => setGuideOpen(true)}
           onClose={() => setGuideOpen(false)}
         />
+        <ViewTransitionWipe phase={wipePhase} />
       </div>
     </MotionConfig>
   );

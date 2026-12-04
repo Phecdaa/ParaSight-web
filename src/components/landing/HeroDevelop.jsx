@@ -7,9 +7,8 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react';
-import { ArrowRight, ChevronDown } from 'lucide-react';
-import MagneticButton from '../MagneticButton.jsx';
-import KineticWord from './KineticWord.jsx';
+import { ChevronDown } from 'lucide-react';
+import TopographicBackdrop from './TopographicBackdrop.jsx';
 
 const HeroSculpture3D = lazy(() => import('./HeroSculpture3D.jsx'));
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
@@ -25,7 +24,7 @@ function HeroFallbackVisual() {
   );
 }
 
-function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
+function ScrollZoomHero() {
   const wrapperRef = useRef(null);
   const scanProgressRef = useRef(0);
   const [developed, setDeveloped] = useState(false);
@@ -36,86 +35,90 @@ function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
   });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const mapped = Math.max(0, Math.min(1, (latest - 0.12) / 0.6));
+    const mapped = Math.max(0, Math.min(1, (latest - 0.08) / 0.68));
     scanProgressRef.current = mapped;
-    const next = latest >= 0.42;
+    const next = latest >= 0.36;
     setDeveloped((prev) => (prev === next ? prev : next));
   });
 
-  const stageScale = useTransform(scrollYProgress, [0, 0.72], [1, 1.09]);
-  const wordY = useTransform(scrollYProgress, [0.3, 1], ['0vh', '-6vh']);
-  const wordOpacity = useTransform(scrollYProgress, [0.3, 1], [1, 0.2]);
+  // Lando-style kinetic gate split of foreground Para + Sight while 3D camera zooms in
+  const leftWordX = useTransform(scrollYProgress, [0.02, 0.38], ['0vw', '-24vw']);
+  const rightWordX = useTransform(scrollYProgress, [0.02, 0.38], ['0vw', '24vw']);
+  const wordScale = useTransform(scrollYProgress, [0.02, 0.38], [1, 1.3]);
+  const wordOpacity = useTransform(scrollYProgress, [0.04, 0.34], [1, 0]);
+
+  // Full-bleed 3D stage fades softly only near exit while camera dollies in
+  const heroExitOpacity = useTransform(scrollYProgress, [0.86, 1], [1, 0.45]);
+  const shadowScale = useTransform(scrollYProgress, [0, 0.78], [0.95, 1.32]);
+  const shadowOpacity = useTransform(scrollYProgress, [0, 0.78, 1], [0.82, 0.95, 0.45]);
 
   return (
-    <div ref={wrapperRef} className="relative h-[210vh] bg-[#F5F5F2]">
-      <div className="sticky top-[57px] flex h-[calc(100vh-57px)] flex-col justify-between overflow-hidden px-8 pb-6 pt-6">
-        {/* Top Row: Quiet Caption Left + CTAs Right */}
-        <div className="relative z-20 mx-auto flex w-full max-w-7xl items-start justify-between gap-6">
-          <p className="max-w-[28ch] text-[15px] leading-snug text-[#3A3D42]">
-            Skrining malaria berbasis AI — menyingkap jejak parasit yang tersembunyi di balik sel.
-          </p>
+    <div ref={wrapperRef} className="relative h-[195vh] lg:h-[250vh]">
+      <div className="porcelain-stage-bg sticky top-[49px] flex h-[calc(100svh-49px)] flex-col justify-between overflow-hidden px-4 pb-5 pt-4 sm:top-[57px] sm:h-[calc(100svh-57px)] sm:px-8 sm:pb-6 sm:pt-5">
+        <TopographicBackdrop scrollYProgress={scrollYProgress} />
 
-          <div className="flex shrink-0 items-center gap-3">
-            <MagneticButton onClick={onEnterWorkspace} className="btn-ink group">
-              <span>Mulai skrining</span>
-              <ArrowRight
-                className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-            </MagneticButton>
+        {/* Full-bleed edge-to-edge Interactive 3D Erythrocyte & Scanner Lens */}
+        <motion.div
+          initial={{ opacity: 0, filter: 'blur(10px)' }}
+          animate={{ opacity: 1, filter: 'blur(0px)' }}
+          transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
+          style={{ opacity: heroExitOpacity, willChange: 'opacity' }}
+          className="pointer-events-none absolute inset-0 z-10"
+        >
+          <Suspense fallback={<HeroFallbackVisual />}>
+            <HeroSculpture3D scanProgressRef={scanProgressRef} />
+          </Suspense>
+        </motion.div>
 
-            <button
-              type="button"
-              onClick={() => onLaunchSpecimen('smear', 'sample-smear')}
-              className="btn-ghost"
-            >
-              Coba apusan
-            </button>
-          </div>
+        {/* Subtle Architectural Telemetry Corners (No body prose, no duplicate CTA buttons) */}
+        <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 font-mono text-[10px] tracking-[0.14em] text-[#6E7178] sm:text-[11px]">
+          <span>01 // OPTIK AI</span>
+          <span>YOLOv8n · MOBILENETV2</span>
         </div>
 
-        {/* Center Stage: Real-Time 3D Bio-Art overlapping top edge of bottom-anchored Giant Word */}
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-end pb-2">
+        {/* Center Stage: Textured studio shadow + Foreground "ParaSight" in front */}
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center justify-center">
+          {/* Studio Grounded Shadow Glow */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, filter: 'blur(10px)' }}
-            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
-            className="relative z-10 -mb-[48px] flex items-center justify-center"
-          >
-            <motion.div
-              style={{
-                scale: stageScale,
-                width: 'min(460px, 50vh)',
-                height: 'min(460px, 50vh)',
-                willChange: 'transform',
-              }}
-              className="relative"
-            >
-              <Suspense fallback={<HeroFallbackVisual />}>
-                <HeroSculpture3D scanProgressRef={scanProgressRef} />
-              </Suspense>
-            </motion.div>
-          </motion.div>
+            aria-hidden="true"
+            style={{ scale: shadowScale, opacity: shadowOpacity, willChange: 'transform, opacity' }}
+            className="sculpture-studio-shadow pointer-events-none absolute h-[340px] w-[340px] rounded-full sm:h-[540px] sm:w-[540px]"
+          />
 
-          {/* Bottom-anchored Giant Word */}
-          <motion.h1
-            style={{ y: wordY, opacity: wordOpacity, willChange: 'transform, opacity' }}
-            className="relative z-0 select-none text-center font-display text-[clamp(4.75rem,15.5vw,14.5rem)] font-semibold leading-[0.82] tracking-[-0.06em] text-[#0B0C0E]"
+          {/* Monumental Foreground Wordmark IN FRONT OF 3D object; splits & reveals zoom on scroll */}
+          <h1
+            aria-label="ParaSight"
+            className="hero-front-word pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 select-none items-center justify-center font-display text-[clamp(3.6rem,14vw,12.5rem)] font-semibold leading-[0.86] tracking-[-0.06em] text-[#0B0C0E]"
           >
-            <KineticWord text="ParaSight" immediate />
-          </motion.h1>
+            <motion.span
+              aria-hidden="true"
+              style={{ x: leftWordX, scale: wordScale, opacity: wordOpacity, willChange: 'transform, opacity' }}
+              className="inline-block"
+            >
+              Para
+            </motion.span>
+            <motion.span
+              aria-hidden="true"
+              style={{ x: rightWordX, scale: wordScale, opacity: wordOpacity, willChange: 'transform, opacity' }}
+              className="inline-block"
+            >
+              Sight
+            </motion.span>
+          </h1>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-t border-black/[0.09] pt-4">
-          <span className="tabular-metric font-mono text-[11px] text-[#6E7178]">
-            Panggung 3D Interaktif
+        {/* Bottom Telemetry Bar */}
+        <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-2 border-t border-black/[0.09] pt-3.5 sm:gap-3 sm:pt-4">
+          <span className="tabular-metric hidden whitespace-nowrap font-mono text-[11px] text-[#6E7178] sm:inline">
+            Zoom optik · Scroll
+          </span>
+          <span className="tabular-metric whitespace-nowrap font-mono text-[11px] text-[#6E7178] sm:hidden">
+            Zoom
           </span>
 
           <div
             aria-live="polite"
-            className="inline-flex min-h-[28px] items-center gap-2 rounded-full border border-black/[0.09] bg-white px-3.5 py-1 font-mono text-[11px] font-medium text-[#0B0C0E] shadow-sm"
+            className="inline-flex min-h-[28px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.09] bg-white px-3 py-1 font-mono text-[10px] font-medium text-[#0B0C0E] shadow-sm sm:gap-2 sm:px-3.5 sm:text-[11px]"
           >
             <span
               className={`h-1.5 w-1.5 rounded-full transition-colors duration-200 ${
@@ -140,7 +143,7 @@ function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
             href="#cerita"
             className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#6E7178] transition-colors duration-150 hover:text-[#0B0C0E]"
           >
-            <span>Gulir</span>
+            <span>Cerita</span>
             <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
           </a>
         </div>
@@ -149,108 +152,49 @@ function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
   );
 }
 
-function StaticHero({ onEnterWorkspace, onLaunchSpecimen, reduced }) {
-  const [showScan, setShowScan] = useState(false);
-
+function ReducedMotionHero() {
   return (
-    <div className="flex min-h-[calc(100svh-56px)] flex-col justify-between bg-[#F5F5F2] px-4 pb-5 pt-5 sm:px-8 sm:pb-8 sm:pt-8">
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-between gap-4 text-center">
-        <p className="max-w-[30ch] text-[15px] leading-snug text-[#3A3D42]">
-          Skrining malaria berbasis AI — menyingkap jejak parasit yang tersembunyi di balik sel.
-        </p>
+    <div className="porcelain-stage-bg relative flex min-h-[calc(100svh-56px)] flex-col justify-between overflow-hidden px-4 pb-6 pt-5 sm:px-8 sm:pt-6">
+      <TopographicBackdrop />
 
-        <div className="flex flex-col items-center">
-          <div className="relative h-[240px] w-[240px] sm:h-[280px] sm:w-[280px]">
-            {reduced ? (
-              <HeroFallbackVisual />
-            ) : (
-              <Suspense fallback={<HeroFallbackVisual />}>
-                <HeroSculpture3D staticProgress={showScan ? 1 : 0} />
-              </Suspense>
-            )}
-          </div>
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 font-mono text-[10px] tracking-[0.14em] text-[#6E7178] sm:text-[11px]">
+        <span>01 // OPTIK AI</span>
+        <span>YOLOv8n · MOBILENETV2</span>
+      </div>
 
-          {!reduced && (
-            <div
-              role="tablist"
-              aria-label="Mode visual 3D hero"
-              className="mt-3 inline-flex items-center rounded-full border border-black/[0.09] bg-[#ECECE8] p-0.5"
-            >
-              {[
-                { key: false, label: 'Sel Utuh' },
-                { key: true, label: 'Pindai AI' },
-              ].map((tab) => {
-                const active = showScan === tab.key;
-                return (
-                  <button
-                    key={tab.label}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setShowScan(tab.key)}
-                    className={`min-h-[36px] cursor-pointer rounded-full px-4 font-mono text-xs font-medium transition-colors duration-150 ${
-                      active ? 'bg-[#0B0C0E] text-white' : 'text-[#6E7178] hover:text-[#0B0C0E]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center justify-center">
+        <div
+          aria-hidden="true"
+          className="sculpture-studio-shadow pointer-events-none absolute h-[320px] w-[320px] rounded-full sm:h-[480px] sm:w-[480px]"
+        />
+        <div className="relative z-10 h-[min(320px,80vw)] w-[min(320px,80vw)] sm:h-[min(480px,60vh)] sm:w-[min(480px,60vh)]">
+          <HeroFallbackVisual />
         </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button type="button" onClick={onEnterWorkspace} className="btn-ink group">
-            <span>Mulai skrining</span>
-            <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onLaunchSpecimen('smear', 'sample-smear')}
-            className="btn-ghost"
-          >
-            Coba apusan
-          </button>
-        </div>
-
-        <h1 className="w-full select-none font-display text-[clamp(3.75rem,17vw,12rem)] font-semibold leading-[0.84] tracking-[-0.06em] text-[#0B0C0E]">
+        <h1 className="hero-front-word pointer-events-none absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 select-none text-center font-display text-[clamp(3.6rem,14vw,12.5rem)] font-semibold leading-[0.86] tracking-[-0.06em] text-[#0B0C0E]">
           ParaSight
         </h1>
+      </div>
+
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-t border-black/[0.09] pt-4">
+        <span className="font-mono text-[11px] text-[#6E7178]">Panggung 3D Bio-Art</span>
+        <a
+          href="#cerita"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#6E7178] hover:text-[#0B0C0E]"
+        >
+          <span>Cerita</span>
+          <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+        </a>
       </div>
     </div>
   );
 }
 
-export default function HeroDevelop({ onEnterWorkspace, onLaunchSpecimen }) {
+export default function HeroDevelop() {
   const reduced = useReducedMotion();
 
   return (
     <section aria-label="ParaSight Hero" className="relative bg-[#F5F5F2]">
-      {!reduced ? (
-        <>
-          <div className="hidden lg:block">
-            <DesktopScrollHero
-              onEnterWorkspace={onEnterWorkspace}
-              onLaunchSpecimen={onLaunchSpecimen}
-            />
-          </div>
-          <div className="lg:hidden">
-            <StaticHero
-              onEnterWorkspace={onEnterWorkspace}
-              onLaunchSpecimen={onLaunchSpecimen}
-              reduced={false}
-            />
-          </div>
-        </>
-      ) : (
-        <StaticHero
-          onEnterWorkspace={onEnterWorkspace}
-          onLaunchSpecimen={onLaunchSpecimen}
-          reduced
-        />
-      )}
+      {!reduced ? <ScrollZoomHero /> : <ReducedMotionHero />}
     </section>
   );
 }

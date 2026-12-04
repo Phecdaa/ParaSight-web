@@ -8,6 +8,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  useVelocity,
 } from 'motion/react';
 import RevealLine from './RevealLine.jsx';
 
@@ -132,6 +133,12 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
   });
 
   const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
+  const watermarkX = useTransform(scrollYProgress, [0, 1], ['8vw', '-8vw']);
+
+  // Lando-inspired scroll-velocity momentum skew
+  const scrollVel = useVelocity(scrollYProgress);
+  const rawSkew = useTransform(scrollVel, [-1.4, 0, 1.4], [2.4, 0, -2.4]);
+  const skewX = useSpring(rawSkew, { stiffness: 260, damping: 28 });
 
   useEffect(() => {
     const handleMove = (e) => {
@@ -147,33 +154,35 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
 
     const handleLeaveDoc = () => setCursorHovered(false);
 
-    window.addEventListener('mousemove', handleMove, { passive: true });
+    window.addEventListener('pointermove', handleMove, { passive: true });
     document.addEventListener('mouseleave', handleLeaveDoc);
     return () => {
-      window.removeEventListener('mousemove', handleMove);
+      window.removeEventListener('pointermove', handleMove);
       document.removeEventListener('mouseleave', handleLeaveDoc);
     };
   }, [rawX, rawY]);
 
   const hoverHandlers = {
-    onMouseEnter: (e) => {
+    onPointerEnter: (e) => {
+      if (e.pointerType === 'touch') return;
       rawX.set(e.clientX);
       rawY.set(e.clientY);
       setCursorHovered(true);
     },
-    onMouseMove: (e) => {
+    onPointerMove: (e) => {
+      if (e.pointerType === 'touch') return;
       rawX.set(e.clientX);
       rawY.set(e.clientY);
       setCursorHovered(true);
     },
-    onMouseLeave: () => setCursorHovered(false),
+    onPointerLeave: () => setCursorHovered(false),
   };
 
   return (
     <div
       ref={wrapperRef}
       style={{ height: `calc(${distance}px + 100vh)` }}
-      className="relative bg-[#ECECE8]"
+      className="relative"
     >
       {/* Floating "Buka" circle cursor over story plates */}
       <AnimatePresence>
@@ -186,7 +195,7 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
             exit={{ opacity: 0, scale: 0.6 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             style={{ x: sx, y: sy, willChange: 'transform, opacity' }}
-            className="pointer-events-none fixed left-0 top-0 z-50"
+            className="pointer-events-none fixed left-0 top-0 z-[55]"
           >
             <div className="flex h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#0B0C0E] text-xs font-medium text-white shadow-xl">
               Buka
@@ -195,8 +204,17 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
         )}
       </AnimatePresence>
 
-      <div className="sticky top-[57px] flex h-[calc(100vh-57px)] flex-col justify-between overflow-hidden pb-7 pt-7">
-        <div className="mx-auto flex w-full max-w-7xl items-baseline justify-between gap-6 px-8">
+      <div className="stone-stage-bg sticky top-[57px] flex h-[calc(100vh-57px)] flex-col justify-between overflow-hidden rounded-t-[36px] pb-7 pt-8 sm:rounded-t-[52px]">
+        {/* Giant Parallax Background Watermark Numeral */}
+        <motion.span
+          aria-hidden="true"
+          style={{ x: watermarkX, willChange: 'transform' }}
+          className="pointer-events-none absolute right-10 top-1/2 -translate-y-1/2 select-none font-display text-[22vw] font-semibold leading-none tracking-[-0.06em] text-black/[0.035]"
+        >
+          {String(activeIndex).padStart(2, '0')}
+        </motion.span>
+
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-baseline justify-between gap-6 px-8">
           <h2 className="font-display text-[clamp(2.5rem,4.6vw,4.25rem)] font-light leading-[0.95] tracking-[-0.04em] text-[#0B0C0E]">
             <RevealLine>Cerita di balik lensa</RevealLine>
           </h2>
@@ -206,10 +224,10 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
           </span>
         </div>
 
-        <div className="flex items-center">
+        <div className="relative z-10 flex items-center">
           <motion.div
             ref={trackRef}
-            style={{ x, willChange: 'transform' }}
+            style={{ x, skewX, willChange: 'transform' }}
             className="flex w-max items-start gap-10 px-12"
           >
             {STORIES.map((chapter) => (
@@ -224,7 +242,7 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
           </motion.div>
         </div>
 
-        <div className="mx-auto w-full max-w-7xl px-8">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-8">
           <div className="h-px w-full overflow-hidden bg-black/[0.09]">
             <motion.div
               style={{ scaleX: scrollYProgress, transformOrigin: 'left' }}
@@ -239,7 +257,7 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
 
 function StaticHorizontalGallery({ onLaunchSpecimen }) {
   return (
-    <div className="bg-[#ECECE8] py-16 sm:py-24">
+    <div className="py-16 sm:py-24">
       <div className="mx-auto flex w-full max-w-7xl items-baseline justify-between gap-4 px-4 sm:px-8">
         <h2 className="font-display text-[clamp(2.25rem,7vw,4.25rem)] font-light leading-[0.96] tracking-[-0.04em] text-[#0B0C0E]">
           <RevealLine>Cerita di balik lensa</RevealLine>
@@ -266,7 +284,11 @@ export default function PlateGallery({ onLaunchSpecimen }) {
   const reduced = useReducedMotion();
 
   return (
-    <section id="cerita" aria-label="Cerita di balik lensa" className="bg-[#ECECE8]">
+    <section
+      id="cerita"
+      aria-label="Cerita di balik lensa"
+      className="stone-stage-bg relative z-20 -mt-12 rounded-t-[36px] shadow-[0_-28px_64px_-24px_rgba(11,12,14,0.16)] sm:-mt-16 sm:rounded-t-[52px]"
+    >
       {!reduced ? (
         <>
           <div className="hidden lg:block">

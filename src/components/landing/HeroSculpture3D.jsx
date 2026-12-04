@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createErythrocyteGeometry, createParasiteRingGroup } from '../../utils/bioArt3d.js';
+import {
+  createErythrocyteGeometry,
+  createParasiteRingGroup,
+  createSoftShadowTexture,
+} from '../../utils/bioArt3d.js';
 
 export default function HeroSculpture3D({
   scanProgressRef = null,
@@ -31,10 +35,11 @@ export default function HeroSculpture3D({
 
     const disposableGeometries = [];
     const disposableMaterials = [];
+    const disposableTextures = [];
 
     try {
-      const width = Math.max(240, container.clientWidth || 420);
-      const height = Math.max(240, container.clientHeight || 420);
+      const width = Math.max(220, container.clientWidth || 460);
+      const height = Math.max(220, container.clientHeight || 460);
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -60,7 +65,7 @@ export default function HeroSculpture3D({
       scene.environment = envRT.texture;
 
       const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-      camera.position.set(0, 0.35, 7.15);
+      camera.position.set(0, 0.32, 7.25);
       camera.lookAt(0, 0, 0);
 
       // Studio lighting
@@ -84,6 +89,26 @@ export default function HeroSculpture3D({
 
       const root = new THREE.Group();
       scene.add(root);
+
+      // Soft studio contact shadow underneath the 3D erythrocyte
+      const shadowTex = createSoftShadowTexture(
+        'rgba(11, 12, 14, 0.16)',
+        'rgba(179, 36, 95, 0.06)'
+      );
+      disposableTextures.push(shadowTex);
+      const shadowGeo = new THREE.PlaneGeometry(3.8, 3.4);
+      const shadowMat = new THREE.MeshBasicMaterial({
+        map: shadowTex,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+      });
+      disposableGeometries.push(shadowGeo);
+      disposableMaterials.push(shadowMat);
+      const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.set(0, -1.75, 0);
+      root.add(shadowPlane);
 
       // Primary sculptural translucent biconcave erythrocyte
       const cellGeo = createErythrocyteGeometry(1.32);
@@ -123,7 +148,7 @@ export default function HeroSculpture3D({
       // Crystal optical scanner ring assembly
       const scanner = new THREE.Group();
       scanner.rotation.set(0.24, -0.14, 0);
-      scanner.position.set(0, 0.02, 0.65);
+      scanner.position.set(0, 0.02, 0.68);
       root.add(scanner);
 
       const bezelGeo = new THREE.TorusGeometry(1.72, 0.032, 28, 112);
@@ -209,11 +234,14 @@ export default function HeroSculpture3D({
       };
       window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
+      let currentAspect = width / height;
+
       const updateSize = () => {
         if (!container || !renderer) return;
-        const w = Math.max(200, container.clientWidth || 420);
-        const h = Math.max(200, container.clientHeight || 420);
-        camera.aspect = w / h;
+        const w = Math.max(200, container.clientWidth || 460);
+        const h = Math.max(200, container.clientHeight || 460);
+        currentAspect = w / h;
+        camera.aspect = currentAspect;
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(w, h);
@@ -238,7 +266,20 @@ export default function HeroSculpture3D({
         currentTiltX += (targetTiltX - currentTiltX) * 0.08;
         currentTiltY += (targetTiltY - currentTiltY) * 0.08;
 
-        // Idle float + pointer follow
+        // Ensure the full circular optical bezel always fits horizontally on portrait viewports
+        const portraitZ = currentAspect < 0.9 ? 6.8 / Math.max(0.42, currentAspect) : 9.4;
+        const baseZ = Math.max(9.4, portraitZ);
+        const zoomZ = Math.max(5.4, baseZ * 0.62);
+
+        // True 3D camera dolly zoom toward internal parasite locus as scroll advances
+        camera.position.set(
+          smoothScan * 0.2,
+          0.32 - smoothScan * 0.24,
+          baseZ - smoothScan * (baseZ - zoomZ)
+        );
+        camera.lookAt(smoothScan * 0.24, smoothScan * 0.03, smoothScan * 0.08);
+
+        // Idle float + pointer tilt
         root.position.y = Math.sin(t * 1.1) * 0.055;
         root.rotation.x = currentTiltX;
         root.rotation.y = currentTiltY;
@@ -246,19 +287,21 @@ export default function HeroSculpture3D({
         cellMesh.rotation.x = 0.46 + Math.sin(t * 0.7) * 0.04;
         cellMesh.rotation.y = -0.22 + Math.cos(t * 0.55) * 0.06 + smoothScan * 0.16;
 
-        // Lens sweeps cleanly across cell on scan 0 -> 1
-        scanner.position.z = 0.68 - smoothScan * 0.84;
+        // Scanner lens sweeps cleanly through cell & scales slightly during zoom
+        scanner.position.z = 0.68 - smoothScan * 0.86;
         scanner.rotation.x = 0.24 + smoothScan * 0.14;
         scanner.rotation.y = -0.14 + smoothScan * 0.08;
+        scanner.scale.setScalar(1 + smoothScan * 0.08);
 
-        // Membrane turns crystal-clear & internal Giemsa parasite + Grad-CAM glow illuminate
-        cellMat.transmission = 0.64 + smoothScan * 0.24;
-        parasite.ringMat.emissiveIntensity = 0.15 + smoothScan * 1.55;
-        parasite.beadMat.emissiveIntensity = 0.2 + smoothScan * 1.85;
-        parasite.innerAuraMat.opacity = 0.03 + smoothScan * 0.4;
-        parasite.outerAuraMat.opacity = 0.01 + smoothScan * 0.22;
+        // Membrane clears up & internal Giemsa parasite + Grad-CAM glow illuminate
+        cellMat.transmission = 0.64 + smoothScan * 0.26;
+        parasite.ringMat.emissiveIntensity = 0.15 + smoothScan * 1.65;
+        parasite.beadMat.emissiveIntensity = 0.2 + smoothScan * 1.95;
+        parasite.innerAuraMat.opacity = 0.03 + smoothScan * 0.42;
+        parasite.outerAuraMat.opacity = 0.01 + smoothScan * 0.24;
         hairlineMat.opacity = 0.24 + smoothScan * 0.76;
-        crimsonRimLight.intensity = 0.35 + smoothScan * 2.25;
+        crimsonRimLight.intensity = 0.35 + smoothScan * 2.4;
+        shadowMat.opacity = 0.72 * (1 - smoothScan * 0.45);
 
         for (let i = 0; i < bokehDots.length; i += 1) {
           const d = bokehDots[i];
@@ -295,6 +338,7 @@ export default function HeroSculpture3D({
 
         disposableGeometries.forEach((g) => g.dispose());
         disposableMaterials.forEach((m) => m.dispose());
+        disposableTextures.forEach((tx) => tx.dispose());
         envRT?.dispose();
         roomEnv?.dispose();
         pmrem?.dispose();

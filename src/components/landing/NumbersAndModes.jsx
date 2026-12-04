@@ -1,16 +1,18 @@
 import { useRef } from 'react';
-import { useInView } from 'motion/react';
+import { motion, useInView } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import AnimatedNumber from '../AnimatedNumber.jsx';
 import MagneticButton from '../MagneticButton.jsx';
 import KineticWord from './KineticWord.jsx';
+
+const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 
 export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) {
   const numRef = useRef(null);
   const numInView = useInView(numRef, { once: true, amount: 0.35 });
 
   return (
-    <section className="bg-[#F5F5F2] pb-20 pt-20 sm:pb-28 sm:pt-28">
+    <section className="porcelain-stage-bg relative z-30 -mt-10 rounded-t-[36px] pb-20 pt-20 shadow-[0_-28px_64px_-24px_rgba(11,12,14,0.14)] sm:-mt-14 sm:rounded-t-[52px] sm:pb-28 sm:pt-28">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-8">
         {/* Monumental Validation Figure */}
         <div ref={numRef} className="text-left">
@@ -33,7 +35,13 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
         </div>
 
         {/* Three Hairline-Topped Facts */}
-        <dl className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
+        <motion.dl
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
+          className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8"
+        >
           <div className="border-t border-black/[0.09] pt-4">
             <dt className="font-mono text-[11px] text-[#6E7178]">deteksi multi-sel</dt>
             <dd className="mt-1.5 font-display text-2xl font-medium tracking-[-0.02em] text-[#0B0C0E]">
@@ -52,14 +60,20 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
               SDG-3
             </dd>
           </div>
-        </dl>
+        </motion.dl>
 
         {/* Two Tactile 3D Bio-Art Mode Portal Cards */}
-        <div className="mt-20 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+          className="mt-20 grid grid-cols-1 gap-6 md:grid-cols-2"
+        >
           <button
             type="button"
             onClick={() => onLaunchSpecimen('single', 'sample-parasitized')}
-            className="group flex min-h-[380px] cursor-pointer flex-col justify-between rounded-[28px] bg-[#ECECE8] p-8 text-left transition-colors duration-200 hover:bg-[#E4E4DF] sm:p-10"
+            className="group flex min-h-[380px] cursor-pointer flex-col justify-between rounded-[28px] bg-[#ECECE8] p-8 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#E4E4DF] hover:shadow-[0_24px_56px_-24px_rgba(11,12,14,0.2)] sm:p-10"
           >
             <div className="flex flex-1 items-center justify-center py-3">
               <div className="h-[210px] w-[210px] overflow-hidden rounded-full transition-transform duration-300 ease-out group-hover:-translate-y-1 sm:h-[232px] sm:w-[232px]">
@@ -96,7 +110,7 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
           <button
             type="button"
             onClick={() => onLaunchSpecimen('smear', 'sample-smear')}
-            className="group flex min-h-[380px] cursor-pointer flex-col justify-between rounded-[28px] bg-[#ECECE8] p-8 text-left transition-colors duration-200 hover:bg-[#E4E4DF] sm:p-10"
+            className="group flex min-h-[380px] cursor-pointer flex-col justify-between rounded-[28px] bg-[#ECECE8] p-8 text-left transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#E4E4DF] hover:shadow-[0_24px_56px_-24px_rgba(11,12,14,0.2)] sm:p-10"
           >
             <div className="flex flex-1 items-center justify-center py-3">
               <div className="w-full max-w-[296px] overflow-hidden rounded-2xl transition-transform duration-300 ease-out group-hover:-translate-y-1">
@@ -130,7 +144,7 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
               </span>
             </div>
           </button>
-        </div>
+        </motion.div>
 
         {/* Quiet Closing Invitation */}
         <div className="mt-24 flex flex-wrap items-end justify-between gap-6 border-t border-black/[0.09] pt-14 sm:mt-28">

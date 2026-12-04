@@ -116,20 +116,12 @@ export default function Header({
             })}
 
             {isLanding && (
-              <>
-                <a
-                  href="#koleksi"
-                  className="hidden min-h-[32px] items-center rounded-full px-3 text-xs font-medium text-[#6E7178] transition-colors duration-150 hover:text-[#0B0C0E] lg:inline-flex"
-                >
-                  Koleksi
-                </a>
-                <a
-                  href="#bandingkan"
-                  className="hidden min-h-[32px] items-center rounded-full px-3 text-xs font-medium text-[#6E7178] transition-colors duration-150 hover:text-[#0B0C0E] lg:inline-flex"
-                >
-                  Bandingkan
-                </a>
-              </>
+              <a
+                href="#cerita"
+                className="hidden min-h-[32px] items-center rounded-full px-3 text-xs font-medium text-[#6E7178] transition-colors duration-150 hover:text-[#0B0C0E] lg:inline-flex"
+              >
+                Cerita
+              </a>
             )}
           </nav>
         </div>

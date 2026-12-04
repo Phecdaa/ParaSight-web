@@ -35,15 +35,15 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
         {/* Three Hairline-Topped Facts */}
         <dl className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
           <div className="border-t border-black/[0.09] pt-4">
-            <dt className="font-mono text-[11px] text-[#6E7178]">explainability</dt>
+            <dt className="font-mono text-[11px] text-[#6E7178]">deteksi multi-sel</dt>
             <dd className="mt-1.5 font-display text-2xl font-medium tracking-[-0.02em] text-[#0B0C0E]">
-              Grad-CAM
+              YOLOv8n
             </dd>
           </div>
           <div className="border-t border-black/[0.09] pt-4">
-            <dt className="font-mono text-[11px] text-[#6E7178]">segmentasi multi-sel</dt>
+            <dt className="font-mono text-[11px] text-[#6E7178]">explainable AI</dt>
             <dd className="mt-1.5 font-display text-2xl font-medium tracking-[-0.02em] text-[#0B0C0E]">
-              Watershed
+              Grad-CAM
             </dd>
           </div>
           <div className="border-t border-black/[0.09] pt-4">
@@ -54,27 +54,33 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
           </div>
         </dl>
 
-        {/* Two Tactile Mode Tiles */}
+        {/* Two Tactile 3D Bio-Art Mode Portal Cards */}
         <div className="mt-20 grid grid-cols-1 gap-6 md:grid-cols-2">
           <button
             type="button"
             onClick={() => onLaunchSpecimen('single', 'sample-parasitized')}
-            className="group flex min-h-[360px] cursor-pointer flex-col justify-between rounded-[28px] bg-[#ECECE8] p-8 text-left transition-colors duration-200 hover:bg-[#E4E4DF] sm:p-10"
+            className="group flex min-h-[380px] cursor-pointer flex-col justify-between rounded-[28px] bg-[#ECECE8] p-8 text-left transition-colors duration-200 hover:bg-[#E4E4DF] sm:p-10"
           >
-            <div className="flex flex-1 items-center justify-center py-4">
-              <div className="specimen-disc h-[200px] w-[200px] overflow-hidden transition-transform duration-300 ease-out group-hover:-translate-y-1 sm:h-[220px] sm:w-[220px]">
+            <div className="flex flex-1 items-center justify-center py-3">
+              <div className="h-[210px] w-[210px] overflow-hidden rounded-full transition-transform duration-300 ease-out group-hover:-translate-y-1 sm:h-[232px] sm:w-[232px]">
                 <img
-                  src="/samples/parasitized.png"
-                  alt="Mode Sel tunggal"
-                  className="aperture-mask h-full w-full object-contain p-[5%]"
+                  src="/visuals/mode-single-3d.webp"
+                  alt="Ilustrasi 3D eritrosit dalam diafragma optik untuk mode Sel tunggal"
+                  draggable={false}
+                  className="h-full w-full object-contain"
                 />
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-between gap-4">
-              <h3 className="font-display text-3xl font-medium tracking-[-0.03em] text-[#0B0C0E]">
-                Sel tunggal
-              </h3>
+            <div className="mt-5 flex items-end justify-between gap-4">
+              <div>
+                <h3 className="font-display text-3xl font-medium tracking-[-0.03em] text-[#0B0C0E]">
+                  Sel tunggal
+                </h3>
+                <p className="mt-1.5 max-w-[34ch] text-[13px] leading-relaxed text-[#3A3D42]">
+                  Inspeksi mendalam satu eritrosit dengan MobileNetV2 &amp; peta fokus Grad-CAM.
+                </p>
+              </div>
               <span
                 aria-hidden="true"
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0B0C0E] text-white"
@@ -90,22 +96,29 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
           <button
             type="button"
             onClick={() => onLaunchSpecimen('smear', 'sample-smear')}
-            className="group flex min-h-[360px] cursor-pointer flex-col justify-between rounded-[28px] bg-[#ECECE8] p-8 text-left transition-colors duration-200 hover:bg-[#E4E4DF] sm:p-10"
+            className="group flex min-h-[380px] cursor-pointer flex-col justify-between rounded-[28px] bg-[#ECECE8] p-8 text-left transition-colors duration-200 hover:bg-[#E4E4DF] sm:p-10"
           >
-            <div className="flex flex-1 items-center justify-center py-4">
-              <div className="print-frame w-full max-w-[280px] transition-transform duration-300 ease-out group-hover:-translate-y-1">
+            <div className="flex flex-1 items-center justify-center py-3">
+              <div className="w-full max-w-[296px] overflow-hidden rounded-2xl transition-transform duration-300 ease-out group-hover:-translate-y-1">
                 <img
-                  src="/samples/smear_sample.jpg"
-                  alt="Mode Apusan multi-sel"
-                  className="aspect-[507/397] w-full rounded-[2px] object-cover"
+                  src="/visuals/mode-smear-3d.webp"
+                  alt="Ilustrasi 3D preparat kaca multi-sel untuk mode Apusan multi-sel"
+                  draggable={false}
+                  className="aspect-[4/3] w-full object-contain"
                 />
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-between gap-4">
-              <h3 className="font-display text-3xl font-medium tracking-[-0.03em] text-[#0B0C0E]">
-                Apusan multi-sel
-              </h3>
+            <div className="mt-5 flex items-end justify-between gap-4">
+              <div>
+                <h3 className="font-display text-3xl font-medium tracking-[-0.03em] text-[#0B0C0E]">
+                  Apusan multi-sel
+                </h3>
+                <p className="mt-1.5 max-w-[36ch] text-[13px] leading-relaxed text-[#3A3D42]">
+                  Deteksi serentak puluhan sel dengan sinergi YOLOv8n, MobileNetV2 &amp; estimasi
+                  parasitemia.
+                </p>
+              </div>
               <span
                 aria-hidden="true"
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0B0C0E] text-white"

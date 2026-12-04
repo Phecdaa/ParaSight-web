@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -11,10 +11,23 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import MagneticButton from '../MagneticButton.jsx';
 import KineticWord from './KineticWord.jsx';
 
+const HeroSculpture3D = lazy(() => import('./HeroSculpture3D.jsx'));
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
+
+function HeroFallbackVisual() {
+  return (
+    <img
+      src="/visuals/hero-cell-3d.webp"
+      alt="Patung eritrosit 3D bikonkaf translusen dan lensa pemindai optik ParaSight"
+      draggable={false}
+      className="h-full w-full select-none object-contain"
+    />
+  );
+}
 
 function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
   const wrapperRef = useRef(null);
+  const scanProgressRef = useRef(0);
   const [developed, setDeveloped] = useState(false);
 
   const { scrollYProgress } = useScroll({
@@ -23,16 +36,13 @@ function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
   });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const next = latest >= 0.45;
+    const mapped = Math.max(0, Math.min(1, (latest - 0.12) / 0.6));
+    scanProgressRef.current = mapped;
+    const next = latest >= 0.42;
     setDeveloped((prev) => (prev === next ? prev : next));
   });
 
-  const camClip = useTransform(
-    scrollYProgress,
-    [0.2, 0.7],
-    ['circle(0% at 62% 38%)', 'circle(80% at 62% 38%)']
-  );
-  const discScale = useTransform(scrollYProgress, [0, 0.7], [1, 1.12]);
+  const stageScale = useTransform(scrollYProgress, [0, 0.72], [1, 1.09]);
   const wordY = useTransform(scrollYProgress, [0.3, 1], ['0vh', '-6vh']);
   const wordOpacity = useTransform(scrollYProgress, [0.3, 1], [1, 0.2]);
 
@@ -41,8 +51,8 @@ function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
       <div className="sticky top-[57px] flex h-[calc(100vh-57px)] flex-col justify-between overflow-hidden px-8 pb-6 pt-6">
         {/* Top Row: Quiet Caption Left + CTAs Right */}
         <div className="relative z-20 mx-auto flex w-full max-w-7xl items-start justify-between gap-6">
-          <p className="max-w-[24ch] text-[15px] leading-snug text-[#3A3D42]">
-            Skrining malaria berbasis AI — lihat bagian sel yang diperhatikan model.
+          <p className="max-w-[28ch] text-[15px] leading-snug text-[#3A3D42]">
+            Skrining malaria berbasis AI — menyingkap jejak parasit yang tersembunyi di balik sel.
           </p>
 
           <div className="flex shrink-0 items-center gap-3">
@@ -65,37 +75,26 @@ function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
           </div>
         </div>
 
-        {/* Center Stage: Disc overlapping top edge of bottom-anchored Giant Word */}
+        {/* Center Stage: Real-Time 3D Bio-Art overlapping top edge of bottom-anchored Giant Word */}
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-end pb-2">
-          {/* Disc centered cleanly and overlapping top edge of giant word */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, filter: 'blur(12px)' }}
+            initial={{ opacity: 0, scale: 0.94, filter: 'blur(10px)' }}
             animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 0.8, ease: EASE_OUT_EXPO }}
-            className="pointer-events-none relative z-10 -mb-[44px] flex items-center justify-center"
+            transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
+            className="relative z-10 -mb-[48px] flex items-center justify-center"
           >
             <motion.div
               style={{
-                scale: discScale,
-                width: 'min(420px, 47vh)',
-                height: 'min(420px, 47vh)',
+                scale: stageScale,
+                width: 'min(460px, 50vh)',
+                height: 'min(460px, 50vh)',
                 willChange: 'transform',
               }}
-              className="specimen-disc overflow-hidden"
+              className="relative"
             >
-              <img
-                src="/samples/parasitized.png"
-                alt="Spesimen eritrosit Parasitized"
-                draggable={false}
-                className="aperture-mask h-full w-full select-none object-contain p-[5%]"
-              />
-              <motion.img
-                src="/samples/parasitized_gradcam.png"
-                alt="Fokus Grad-CAM eritrosit Parasitized"
-                draggable={false}
-                style={{ clipPath: camClip, willChange: 'clip-path' }}
-                className="aperture-mask absolute inset-0 h-full w-full select-none object-contain p-[5%]"
-              />
+              <Suspense fallback={<HeroFallbackVisual />}>
+                <HeroSculpture3D scanProgressRef={scanProgressRef} />
+              </Suspense>
             </motion.div>
           </motion.div>
 
@@ -111,7 +110,7 @@ function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
         {/* Bottom Bar */}
         <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-t border-black/[0.09] pt-4">
           <span className="tabular-metric font-mono text-[11px] text-[#6E7178]">
-            1000× · Giemsa
+            Panggung 3D Interaktif
           </span>
 
           <div
@@ -126,19 +125,19 @@ function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
             />
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
-                key={developed ? 'cam' : 'raw'}
+                key={developed ? 'scan' : 'idle'}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.16 }}
               >
-                {developed ? 'Fokus Grad-CAM · 99,8%' : 'Citra asli'}
+                {developed ? 'Pindai AI aktif · Jejak parasit' : 'Observasi optik'}
               </motion.span>
             </AnimatePresence>
           </div>
 
           <a
-            href="#koleksi"
+            href="#cerita"
             className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#6E7178] transition-colors duration-150 hover:text-[#0B0C0E]"
           >
             <span>Gulir</span>
@@ -150,58 +149,55 @@ function DesktopScrollHero({ onEnterWorkspace, onLaunchSpecimen }) {
   );
 }
 
-function StaticHero({ onEnterWorkspace, onLaunchSpecimen }) {
-  const [showCam, setShowCam] = useState(false);
+function StaticHero({ onEnterWorkspace, onLaunchSpecimen, reduced }) {
+  const [showScan, setShowScan] = useState(false);
 
   return (
-    <div className="flex min-h-[calc(100svh-56px)] flex-col justify-between bg-[#F5F5F2] px-4 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-between gap-5 text-center">
-        <p className="max-w-[28ch] text-[15px] leading-snug text-[#3A3D42]">
-          Skrining malaria berbasis AI — lihat bagian sel yang diperhatikan model.
+    <div className="flex min-h-[calc(100svh-56px)] flex-col justify-between bg-[#F5F5F2] px-4 pb-5 pt-5 sm:px-8 sm:pb-8 sm:pt-8">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-between gap-4 text-center">
+        <p className="max-w-[30ch] text-[15px] leading-snug text-[#3A3D42]">
+          Skrining malaria berbasis AI — menyingkap jejak parasit yang tersembunyi di balik sel.
         </p>
 
         <div className="flex flex-col items-center">
-          <div className="specimen-disc relative h-[260px] w-[260px] overflow-hidden sm:h-[280px] sm:w-[280px]">
-            <img
-              src="/samples/parasitized.png"
-              alt="Spesimen eritrosit Parasitized"
-              className="aperture-mask h-full w-full object-contain p-[5%]"
-            />
-            <img
-              src="/samples/parasitized_gradcam.png"
-              alt="Fokus Grad-CAM eritrosit Parasitized"
-              className={`aperture-mask absolute inset-0 h-full w-full object-contain p-[5%] transition-opacity duration-300 ${
-                showCam ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
+          <div className="relative h-[240px] w-[240px] sm:h-[280px] sm:w-[280px]">
+            {reduced ? (
+              <HeroFallbackVisual />
+            ) : (
+              <Suspense fallback={<HeroFallbackVisual />}>
+                <HeroSculpture3D staticProgress={showScan ? 1 : 0} />
+              </Suspense>
+            )}
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Lapisan spesimen hero"
-            className="mt-4 inline-flex items-center rounded-full border border-black/[0.09] bg-[#ECECE8] p-0.5"
-          >
-            {[
-              { key: false, label: 'Asli' },
-              { key: true, label: 'Grad-CAM' },
-            ].map((tab) => {
-              const active = showCam === tab.key;
-              return (
-                <button
-                  key={tab.label}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setShowCam(tab.key)}
-                  className={`min-h-[36px] cursor-pointer rounded-full px-4 font-mono text-xs font-medium transition-colors duration-150 ${
-                    active ? 'bg-[#0B0C0E] text-white' : 'text-[#6E7178] hover:text-[#0B0C0E]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          {!reduced && (
+            <div
+              role="tablist"
+              aria-label="Mode visual 3D hero"
+              className="mt-3 inline-flex items-center rounded-full border border-black/[0.09] bg-[#ECECE8] p-0.5"
+            >
+              {[
+                { key: false, label: 'Sel Utuh' },
+                { key: true, label: 'Pindai AI' },
+              ].map((tab) => {
+                const active = showScan === tab.key;
+                return (
+                  <button
+                    key={tab.label}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setShowScan(tab.key)}
+                    className={`min-h-[36px] cursor-pointer rounded-full px-4 font-mono text-xs font-medium transition-colors duration-150 ${
+                      active ? 'bg-[#0B0C0E] text-white' : 'text-[#6E7178] hover:text-[#0B0C0E]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3">
@@ -244,6 +240,7 @@ export default function HeroDevelop({ onEnterWorkspace, onLaunchSpecimen }) {
             <StaticHero
               onEnterWorkspace={onEnterWorkspace}
               onLaunchSpecimen={onLaunchSpecimen}
+              reduced={false}
             />
           </div>
         </>
@@ -251,6 +248,7 @@ export default function HeroDevelop({ onEnterWorkspace, onLaunchSpecimen }) {
         <StaticHero
           onEnterWorkspace={onEnterWorkspace}
           onLaunchSpecimen={onLaunchSpecimen}
+          reduced
         />
       )}
     </section>

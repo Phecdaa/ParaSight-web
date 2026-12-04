@@ -2,7 +2,6 @@ import useLenis from '../hooks/useLenis.js';
 import ScrollProgress from './landing/ScrollProgress.jsx';
 import HeroDevelop from './landing/HeroDevelop.jsx';
 import PlateGallery from './landing/PlateGallery.jsx';
-import CompareStudio from './landing/CompareStudio.jsx';
 import NumbersAndModes from './landing/NumbersAndModes.jsx';
 
 export default function LandingPage({ onEnterWorkspace, onLaunchSpecimen }) {
@@ -16,7 +15,6 @@ export default function LandingPage({ onEnterWorkspace, onLaunchSpecimen }) {
         onLaunchSpecimen={onLaunchSpecimen}
       />
       <PlateGallery onLaunchSpecimen={onLaunchSpecimen} />
-      <CompareStudio />
       <NumbersAndModes
         onEnterWorkspace={onEnterWorkspace}
         onLaunchSpecimen={onLaunchSpecimen}

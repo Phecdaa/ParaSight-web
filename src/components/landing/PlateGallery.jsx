@@ -11,95 +11,80 @@ import {
 } from 'motion/react';
 import RevealLine from './RevealLine.jsx';
 
-const PLATES = [
+const STORIES = [
   {
     roman: 'I',
-    title: 'Parasitized',
-    label: 'Cincin kromatin · Giemsa',
-    src: '/samples/parasitized.png',
-    kind: 'disc',
+    title: 'Satu Tetes, Ribuan Sel',
+    story:
+      'Di balik satu tetes darah, ancaman malaria bersembunyi nyaris tak kasatmata di antara ribuan sel sehat.',
+    src: '/visuals/story-01-droplet.webp',
+    alt: 'Ilustrasi 3D aliran eritrosit translusen dengan satu sel berisiko malaria di tengahnya',
+    mode: 'smear',
+    sampleId: 'sample-smear',
+  },
+  {
+    roman: 'II',
+    title: 'Deteksi Sekejap YOLOv8n',
+    story:
+      'Detektor objek YOLOv8n memetakan posisi puluhan eritrosit pada apusan tipis secara serentak.',
+    src: '/visuals/story-02-separation.webp',
+    alt: 'Ilustrasi 3D eritrosit terpetakan cincin optik YOLOv8n di atas papan kaca',
+    mode: 'smear',
+    sampleId: 'sample-smear',
+  },
+  {
+    roman: 'III',
+    title: 'Verifikasi Ganda MobileNetV2',
+    story:
+      'Sinergi MobileNetV2 memeriksa tiap sel untuk menangkap pola cincin kromatin parasit yang paling samar.',
+    src: '/visuals/story-03-recognition.webp',
+    alt: 'Ilustrasi 3D eritrosit kristal di bawah lensa objektif kaca menampakkan cincin Giemsa crimson',
     mode: 'single',
     sampleId: 'sample-parasitized',
   },
   {
-    roman: 'II',
-    title: 'Uninfected',
-    label: 'Eritrosit normal',
-    src: '/samples/uninfected.png',
-    kind: 'disc',
-    mode: 'single',
-    sampleId: 'sample-uninfected',
-  },
-  {
-    roman: 'III',
-    title: 'Apusan tipis',
-    label: '507×397 px · monolayer',
-    src: '/samples/smear_sample.jpg',
-    kind: 'print',
-    mode: 'smear',
-    sampleId: 'sample-smear',
-  },
-  {
     roman: 'IV',
-    title: 'Watershed',
-    label: '28 sel · 11 terinfeksi · 39,3%',
-    src: '/samples/smear_annotated.jpg',
-    kind: 'print',
-    mode: 'smear',
-    sampleId: 'sample-smear',
-  },
-  {
-    roman: 'V',
-    title: 'Grad-CAM',
-    label: 'Keyakinan 99,8% · Sigmoid 0,002',
-    src: '/samples/parasitized_gradcam.png',
-    kind: 'disc',
+    title: 'Fokus yang Transparan',
+    story:
+      'Tanpa kotak hitam — peta pendaran Grad-CAM menyorot tepat alasan di balik setiap keputusan AI.',
+    src: '/visuals/story-04-illumination.webp',
+    alt: 'Ilustrasi 3D sorotan cahaya Grad-CAM di atas patung sel darah porselen',
     mode: 'single',
     sampleId: 'sample-parasitized',
   },
 ];
 
-function PlateCard({ plate, onLaunch, onImageLoad, desktopHoverHandlers }) {
+function StoryCard({ chapter, onLaunch, onImageLoad, desktopHoverHandlers }) {
   return (
     <button
       type="button"
       data-plate-card="true"
-      onClick={() => onLaunch(plate.mode, plate.sampleId)}
+      onClick={() => onLaunch(chapter.mode, chapter.sampleId)}
       {...desktopHoverHandlers}
-      className="group flex shrink-0 cursor-pointer flex-col text-left focus-visible:rounded-lg"
+      className="group flex w-[78vw] max-w-[330px] shrink-0 cursor-pointer flex-col text-left focus-visible:rounded-lg sm:w-[400px] sm:max-w-none lg:w-[440px]"
     >
-      <div className="flex h-[320px] items-center justify-center rounded-[4px] bg-white p-7 shadow-[0_1px_2px_rgba(11,12,14,0.06),0_30px_60px_-28px_rgba(11,12,14,0.18)] transition-shadow duration-200 group-hover:shadow-[0_12px_36px_-16px_rgba(11,12,14,0.28)] sm:h-[380px] sm:p-8">
-        {plate.kind === 'disc' ? (
-          <div className="specimen-disc h-[220px] w-[220px] overflow-hidden sm:h-[296px] sm:w-[296px]">
-            <img
-              src={plate.src}
-              alt={`${plate.title} — ${plate.label}`}
-              onLoad={onImageLoad}
-              draggable={false}
-              className="aperture-mask h-full w-full select-none object-contain p-[5%] transition-transform duration-300 ease-out group-hover:-translate-y-1"
-            />
-          </div>
-        ) : (
-          <div className="print-frame w-[260px] sm:w-[400px] lg:w-[450px]">
-            <img
-              src={plate.src}
-              alt={`${plate.title} — ${plate.label}`}
-              onLoad={onImageLoad}
-              draggable={false}
-              className="aspect-[507/397] w-full select-none rounded-[2px] object-cover transition-transform duration-300 ease-out group-hover:-translate-y-1"
-            />
-          </div>
-        )}
+      <div className="w-full overflow-hidden rounded-[6px] bg-white p-4 shadow-[0_1px_2px_rgba(11,12,14,0.06),0_28px_56px_-26px_rgba(11,12,14,0.16)] transition-shadow duration-200 group-hover:shadow-[0_16px_40px_-16px_rgba(11,12,14,0.26)] sm:p-5">
+        <div className="overflow-hidden rounded-[4px] bg-[#F5F5F2]">
+          <img
+            src={chapter.src}
+            alt={chapter.alt}
+            onLoad={onImageLoad}
+            draggable={false}
+            className="aspect-[4/3] w-full select-none object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+          />
+        </div>
       </div>
 
-      <div className="mt-4 flex items-baseline justify-between gap-4 px-1">
-        <div>
-          <span className="font-mono text-[11px] text-[#6E7178]">{plate.roman}</span>
-          <h3 className="mt-0.5 font-display text-2xl font-medium tracking-[-0.02em] text-[#0B0C0E]">
-            {plate.title}
+      <div className="mt-4 px-1">
+        <div className="flex items-baseline gap-2.5">
+          <span className="font-mono text-[11px] text-[#B3245F]">{chapter.roman}</span>
+          <h3 className="font-display text-xl font-medium tracking-[-0.02em] text-[#0B0C0E] sm:text-2xl">
+            {chapter.title}
           </h3>
-          <p className="mt-0.5 font-mono text-[11px] text-[#6E7178]">{plate.label}</p>
         </div>
+        <p className="mt-1.5 max-w-[40ch] text-[13px] leading-relaxed text-[#3A3D42]">
+          {chapter.story}
+        </p>
       </div>
     </button>
   );
@@ -108,10 +93,9 @@ function PlateCard({ plate, onLaunch, onImageLoad, desktopHoverHandlers }) {
 function DesktopPinnedGallery({ onLaunchSpecimen }) {
   const wrapperRef = useRef(null);
   const trackRef = useRef(null);
-  const [distance, setDistance] = useState(1200);
+  const [distance, setDistance] = useState(1100);
   const [activeIndex, setActiveIndex] = useState(1);
 
-  // Local "Buka" floating cursor for gallery plates only
   const [cursorHovered, setCursorHovered] = useState(false);
   const rawX = useMotionValue(-120);
   const rawY = useMotionValue(-120);
@@ -143,7 +127,7 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
   });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const idx = Math.min(PLATES.length, Math.max(1, Math.round(latest * (PLATES.length - 1)) + 1));
+    const idx = Math.min(STORIES.length, Math.max(1, Math.round(latest * (STORIES.length - 1)) + 1));
     setActiveIndex((prev) => (prev === idx ? prev : idx));
   });
 
@@ -191,7 +175,7 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
       style={{ height: `calc(${distance}px + 100vh)` }}
       className="relative bg-[#ECECE8]"
     >
-      {/* Floating "Buka" circle cursor over plates */}
+      {/* Floating "Buka" circle cursor over story plates */}
       <AnimatePresence>
         {cursorHovered && (
           <motion.div
@@ -211,14 +195,14 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
         )}
       </AnimatePresence>
 
-      <div className="sticky top-[57px] flex h-[calc(100vh-57px)] flex-col justify-between overflow-hidden pb-8 pt-8">
+      <div className="sticky top-[57px] flex h-[calc(100vh-57px)] flex-col justify-between overflow-hidden pb-7 pt-7">
         <div className="mx-auto flex w-full max-w-7xl items-baseline justify-between gap-6 px-8">
-          <h2 className="font-display text-[clamp(2.75rem,5.5vw,5rem)] font-light leading-[0.95] tracking-[-0.04em] text-[#0B0C0E]">
-            <RevealLine>Koleksi spesimen</RevealLine>
+          <h2 className="font-display text-[clamp(2.5rem,4.6vw,4.25rem)] font-light leading-[0.95] tracking-[-0.04em] text-[#0B0C0E]">
+            <RevealLine>Cerita di balik lensa</RevealLine>
           </h2>
 
           <span className="tabular-metric font-mono text-xs text-[#6E7178]">
-            {String(activeIndex).padStart(2, '0')} / {String(PLATES.length).padStart(2, '0')}
+            {String(activeIndex).padStart(2, '0')} / {String(STORIES.length).padStart(2, '0')}
           </span>
         </div>
 
@@ -226,12 +210,12 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
           <motion.div
             ref={trackRef}
             style={{ x, willChange: 'transform' }}
-            className="flex w-max items-stretch gap-10 px-12"
+            className="flex w-max items-start gap-10 px-12"
           >
-            {PLATES.map((plate) => (
-              <PlateCard
-                key={plate.roman}
-                plate={plate}
+            {STORIES.map((chapter) => (
+              <StoryCard
+                key={chapter.roman}
+                chapter={chapter}
                 onLaunch={onLaunchSpecimen}
                 onImageLoad={measure}
                 desktopHoverHandlers={hoverHandlers}
@@ -257,17 +241,17 @@ function StaticHorizontalGallery({ onLaunchSpecimen }) {
   return (
     <div className="bg-[#ECECE8] py-16 sm:py-24">
       <div className="mx-auto flex w-full max-w-7xl items-baseline justify-between gap-4 px-4 sm:px-8">
-        <h2 className="font-display text-[clamp(2.5rem,7vw,4.5rem)] font-light leading-[0.96] tracking-[-0.04em] text-[#0B0C0E]">
-          <RevealLine>Koleksi spesimen</RevealLine>
+        <h2 className="font-display text-[clamp(2.25rem,7vw,4.25rem)] font-light leading-[0.96] tracking-[-0.04em] text-[#0B0C0E]">
+          <RevealLine>Cerita di balik lensa</RevealLine>
         </h2>
-        <span className="tabular-metric font-mono text-xs text-[#6E7178]">01 — 05</span>
+        <span className="tabular-metric shrink-0 font-mono text-xs text-[#6E7178]">01 — 04</span>
       </div>
 
       <div className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-6 sm:px-8">
-        {PLATES.map((plate) => (
-          <div key={plate.roman} className="w-[78vw] max-w-[340px] shrink-0 snap-center sm:w-auto sm:max-w-none">
-            <PlateCard
-              plate={plate}
+        {STORIES.map((chapter) => (
+          <div key={chapter.roman} className="shrink-0 snap-center">
+            <StoryCard
+              chapter={chapter}
               onLaunch={onLaunchSpecimen}
               desktopHoverHandlers={{}}
             />
@@ -282,7 +266,7 @@ export default function PlateGallery({ onLaunchSpecimen }) {
   const reduced = useReducedMotion();
 
   return (
-    <section id="koleksi" data-sample="true" aria-label="Koleksi spesimen" className="bg-[#ECECE8]">
+    <section id="cerita" aria-label="Cerita di balik lensa" className="bg-[#ECECE8]">
       {!reduced ? (
         <>
           <div className="hidden lg:block">

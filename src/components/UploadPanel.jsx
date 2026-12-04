@@ -238,7 +238,7 @@ export default function UploadPanel({
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} aria-hidden="true" />
-              <span>{mode === 'smear' ? 'Mensegmentasi…' : 'Menganalisis…'}</span>
+              <span>{mode === 'smear' ? 'Mendeteksi sel…' : 'Menganalisis…'}</span>
             </>
           ) : (
             <>

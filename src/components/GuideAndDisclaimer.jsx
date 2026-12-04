@@ -111,10 +111,14 @@ export default function GuideAndDisclaimer({ open, onOpen, onClose }) {
               Mode Apusan Multi-Sel
             </h3>
             <p className="mt-1.5">
-              Memisahkan sel pada bidang pandang apusan darah tipis dengan{' '}
-              <em>Marker-Controlled Watershed</em>, mengklasifikasikan setiap sel, lalu menghitung
-              estimasi <strong className="font-semibold text-[#0B0C0E]">Parasitemia (%)</strong>.
-              Gunakan citra area <em>monolayer</em> (sel tersebar jelas) untuk hasil optimal.
+              Mendeteksi seluruh eritrosit pada bidang pandang apusan darah tipis menggunakan{' '}
+              <strong className="font-semibold text-[#0B0C0E]">YOLOv8n (LiteRT)</strong> yang
+              disinergikan dengan analisis kromatin Giemsa &amp; verifikasi{' '}
+              <strong className="font-semibold text-[#0B0C0E]">MobileNetV2</strong>, menghasilkan{' '}
+              Grad-CAM per sel prioritas serta estimasi{' '}
+              <strong className="font-semibold text-[#0B0C0E]">Parasitemia (%)</strong> (dilengkapi
+              cadangan <em>Marker-Controlled Watershed</em>). Gunakan citra area <em>monolayer</em>{' '}
+              (sel tersebar jelas) untuk hasil optimal.
             </p>
           </section>
 

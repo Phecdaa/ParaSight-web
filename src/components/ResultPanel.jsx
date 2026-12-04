@@ -218,7 +218,7 @@ export default function ResultPanel({
                     {elapsedSeconds >= 5
                       ? `Server bangun… ${elapsedSeconds} dtk`
                       : mode === 'smear'
-                        ? 'Mensegmentasi…'
+                        ? 'Mendeteksi sel…'
                         : 'Menganalisis…'}
                   </span>
                 </div>

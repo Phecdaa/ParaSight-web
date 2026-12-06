@@ -218,21 +218,44 @@ export default function HeroSculpture3D({
         return { mesh: m, baseY: y, phase: idx * 1.1 };
       });
 
-      // Smooth pointer & scan state
+      // Smooth pointer, touch-drag & scan state
       let targetTiltX = 0;
       let targetTiltY = 0;
       let currentTiltX = 0;
       let currentTiltY = 0;
-      let smoothScan = scanProgressRef ? Number(scanProgressRef.current) || 0 : staticRef.current;
+      let touchStartX = null;
+      let smoothScan = Math.max(
+        scanProgressRef ? Number(scanProgressRef.current) || 0 : 0,
+        Number(staticRef.current) || 0
+      );
 
       const handlePointerMove = (e) => {
         if (e.pointerType && e.pointerType !== 'mouse') return;
         const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
         const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-        targetTiltY = Math.max(-0.26, Math.min(0.26, nx * 0.24));
+        targetTiltY = Math.max(-0.28, Math.min(0.28, nx * 0.25));
         targetTiltX = Math.max(-0.22, Math.min(0.22, ny * 0.2));
       };
+
+      const handleTouchStart = (e) => {
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+        }
+      };
+      const handleTouchMove = (e) => {
+        if (touchStartX === null || e.touches.length !== 1) return;
+        const dx = (e.touches[0].clientX - touchStartX) / Math.max(1, window.innerWidth);
+        targetTiltY = Math.max(-0.45, Math.min(0.45, dx * 1.1));
+      };
+      const handleTouchEnd = () => {
+        touchStartX = null;
+        targetTiltY = 0;
+      };
+
       window.addEventListener('pointermove', handlePointerMove, { passive: true });
+      window.addEventListener('touchstart', handleTouchStart, { passive: true });
+      window.addEventListener('touchmove', handleTouchMove, { passive: true });
+      window.addEventListener('touchend', handleTouchEnd, { passive: true });
 
       let currentAspect = width / height;
 
@@ -258,9 +281,8 @@ export default function HeroSculpture3D({
           return;
         }
         const t = clock.getElapsedTime();
-        const targetScan = scanProgressRef
-          ? Number(scanProgressRef.current) || 0
-          : Number(staticRef.current) || 0;
+        const scrollVal = scanProgressRef ? Number(scanProgressRef.current) || 0 : 0;
+        const targetScan = Math.max(scrollVal, Number(staticRef.current) || 0);
 
         smoothScan += (targetScan - smoothScan) * 0.1;
         currentTiltX += (targetTiltX - currentTiltX) * 0.08;
@@ -279,13 +301,13 @@ export default function HeroSculpture3D({
         );
         camera.lookAt(smoothScan * 0.24, smoothScan * 0.03, smoothScan * 0.08);
 
-        // Idle float + pointer tilt
+        // Idle float + pointer/touch tilt
         root.position.y = Math.sin(t * 1.1) * 0.055;
         root.rotation.x = currentTiltX;
         root.rotation.y = currentTiltY;
 
-        cellMesh.rotation.x = 0.46 + Math.sin(t * 0.7) * 0.04;
-        cellMesh.rotation.y = -0.22 + Math.cos(t * 0.55) * 0.06 + smoothScan * 0.16;
+        cellMesh.rotation.x = 0.46 + Math.sin(t * 0.7) * 0.045 - smoothScan * 0.08;
+        cellMesh.rotation.y = -0.22 + Math.cos(t * 0.55) * 0.07 + smoothScan * 0.42;
 
         // Scanner lens sweeps cleanly through cell & scales slightly during zoom
         scanner.position.z = 0.68 - smoothScan * 0.86;
@@ -332,6 +354,9 @@ export default function HeroSculpture3D({
 
       return () => {
         window.removeEventListener('pointermove', handlePointerMove);
+        window.removeEventListener('touchstart', handleTouchStart);
+        window.removeEventListener('touchmove', handleTouchMove);
+        window.removeEventListener('touchend', handleTouchEnd);
         resizeObserver?.disconnect();
         intersectionObserver?.disconnect();
         if (rafId) window.cancelAnimationFrame(rafId);

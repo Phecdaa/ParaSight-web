@@ -8,11 +8,15 @@ import {
   useTransform,
   useVelocity,
 } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
 import RevealLine from './RevealLine.jsx';
+
+const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 
 const STORIES = [
   {
     roman: 'I',
+    index: '01',
     title: 'Satu Tetes, Ribuan Sel',
     story:
       'Di balik satu tetes darah, ancaman malaria bersembunyi nyaris tak kasatmata di antara ribuan sel sehat.',
@@ -23,6 +27,7 @@ const STORIES = [
   },
   {
     roman: 'II',
+    index: '02',
     title: 'Deteksi Sekejap YOLOv8n',
     story:
       'Detektor objek YOLOv8n memetakan posisi puluhan eritrosit pada apusan tipis secara serentak.',
@@ -33,6 +38,7 @@ const STORIES = [
   },
   {
     roman: 'III',
+    index: '03',
     title: 'Verifikasi Ganda MobileNetV2',
     story:
       'Sinergi MobileNetV2 memeriksa tiap sel untuk menangkap pola cincin kromatin parasit yang paling samar.',
@@ -43,6 +49,7 @@ const STORIES = [
   },
   {
     roman: 'IV',
+    index: '04',
     title: 'Fokus yang Transparan',
     story:
       'Tanpa kotak hitam — peta pendaran Grad-CAM menyorot tepat alasan di balik setiap keputusan AI.',
@@ -53,15 +60,15 @@ const STORIES = [
   },
 ];
 
-function StoryCard({ chapter, onLaunch, onImageLoad }) {
+function DesktopStoryCard({ chapter, onLaunch, onImageLoad }) {
   return (
     <button
       type="button"
       data-plate-card="true"
       onClick={() => onLaunch(chapter.mode, chapter.sampleId)}
-      className="group flex w-[78vw] max-w-[330px] shrink-0 cursor-pointer flex-col text-left focus-visible:rounded-lg sm:w-[400px] sm:max-w-none lg:w-[440px]"
+      className="group flex w-[440px] shrink-0 cursor-pointer flex-col text-left focus-visible:rounded-lg"
     >
-      <div className="w-full overflow-hidden rounded-[6px] bg-white p-4 shadow-[0_1px_2px_rgba(11,12,14,0.06),0_28px_56px_-26px_rgba(11,12,14,0.16)] transition-shadow duration-200 group-hover:shadow-[0_16px_40px_-16px_rgba(11,12,14,0.26)] sm:p-5">
+      <div className="w-full overflow-hidden rounded-[6px] bg-white p-5 shadow-[0_1px_2px_rgba(11,12,14,0.06),0_28px_56px_-26px_rgba(11,12,14,0.16)] transition-shadow duration-200 group-hover:shadow-[0_16px_40px_-16px_rgba(11,12,14,0.26)]">
         <div className="overflow-hidden rounded-[4px] bg-[#F5F5F2]">
           <img
             src={chapter.src}
@@ -76,7 +83,7 @@ function StoryCard({ chapter, onLaunch, onImageLoad }) {
       <div className="mt-4 px-1">
         <div className="flex items-baseline gap-2.5">
           <span className="font-mono text-[11px] text-[#B3245F]">{chapter.roman}</span>
-          <h3 className="font-display text-xl font-medium tracking-[-0.02em] text-[#0B0C0E] sm:text-2xl">
+          <h3 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#0B0C0E]">
             {chapter.title}
           </h3>
         </div>
@@ -136,8 +143,7 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
       style={{ height: `calc(${distance}px + 100vh)` }}
       className="relative"
     >
-      <div className="stone-stage-bg sticky top-[57px] flex h-[calc(100vh-57px)] flex-col justify-between overflow-hidden rounded-t-[36px] pb-7 pt-8 sm:rounded-t-[52px]">
-        {/* Giant Parallax Background Watermark Numeral */}
+      <div className="stone-stage-bg sticky top-[65px] flex h-[calc(100vh-65px)] flex-col justify-between overflow-hidden rounded-t-[52px] pb-7 pt-8">
         <motion.span
           aria-hidden="true"
           style={{ x: watermarkX, willChange: 'transform' }}
@@ -163,7 +169,7 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
             className="flex w-max items-start gap-10 px-12"
           >
             {STORIES.map((chapter) => (
-              <StoryCard
+              <DesktopStoryCard
                 key={chapter.roman}
                 chapter={chapter}
                 onLaunch={onLaunchSpecimen}
@@ -186,21 +192,66 @@ function DesktopPinnedGallery({ onLaunchSpecimen }) {
   );
 }
 
-function StaticHorizontalGallery({ onLaunchSpecimen }) {
+/**
+ * Immersive vertical scroll-revealed editorial deck for Mobile & Tablet (< lg),
+ * replacing plain horizontal scrollbars with unmissable, thumb-friendly story cards.
+ */
+function MobileImmersiveStoryDeck({ onLaunchSpecimen, reduced }) {
   return (
-    <div className="py-16 sm:py-24">
-      <div className="mx-auto flex w-full max-w-7xl items-baseline justify-between gap-4 px-4 sm:px-8">
-        <h2 className="font-display text-[clamp(2.25rem,7vw,4.25rem)] font-light leading-[0.96] tracking-[-0.04em] text-[#0B0C0E]">
-          <RevealLine>Cerita di balik lensa</RevealLine>
-        </h2>
+    <div className="px-4 py-14 sm:px-8 sm:py-20">
+      <div className="mx-auto flex w-full max-w-2xl items-baseline justify-between gap-4">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E7178]">
+            02 // NARASI OPTIK
+          </p>
+          <h2 className="mt-1.5 font-display text-[clamp(2.25rem,8vw,3.5rem)] font-light leading-[0.98] tracking-[-0.04em] text-[#0B0C0E]">
+            <RevealLine>Cerita di balik lensa</RevealLine>
+          </h2>
+        </div>
         <span className="tabular-metric shrink-0 font-mono text-xs text-[#6E7178]">01 — 04</span>
       </div>
 
-      <div className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-6 sm:px-8">
+      <div className="mx-auto mt-8 flex w-full max-w-2xl flex-col gap-5">
         {STORIES.map((chapter) => (
-          <div key={chapter.roman} className="shrink-0 snap-center">
-            <StoryCard chapter={chapter} onLaunch={onLaunchSpecimen} />
-          </div>
+          <motion.button
+            key={chapter.roman}
+            type="button"
+            data-plate-card="true"
+            onClick={() => onLaunchSpecimen(chapter.mode, chapter.sampleId)}
+            initial={reduced ? false : { opacity: 0, y: 28, scale: 0.96 }}
+            whileInView={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.22 }}
+            transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
+            className="group w-full cursor-pointer overflow-hidden rounded-[22px] border border-black/[0.06] bg-white p-3.5 text-left shadow-[0_18px_40px_-24px_rgba(11,12,14,0.2)] transition-transform duration-200 active:scale-[0.985] sm:p-5"
+          >
+            <div className="overflow-hidden rounded-[14px] bg-[#F5F5F2]">
+              <img
+                src={chapter.src}
+                alt={chapter.alt}
+                draggable={false}
+                className="aspect-[4/3] w-full select-none object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+              />
+            </div>
+
+            <div className="mt-4 px-1">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-mono text-[11px] font-medium text-[#B3245F]">
+                  {chapter.index} / 04 · {chapter.roman}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#6E7178] transition-colors group-hover:text-[#0B0C0E]">
+                  <span>Uji di Lab</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                </span>
+              </div>
+
+              <h3 className="mt-1.5 font-display text-2xl font-medium tracking-[-0.025em] text-[#0B0C0E]">
+                {chapter.title}
+              </h3>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#3A3D42]">
+                {chapter.story}
+              </p>
+            </div>
+          </motion.button>
         ))}
       </div>
     </div>
@@ -222,11 +273,11 @@ export default function PlateGallery({ onLaunchSpecimen }) {
             <DesktopPinnedGallery onLaunchSpecimen={onLaunchSpecimen} />
           </div>
           <div className="lg:hidden">
-            <StaticHorizontalGallery onLaunchSpecimen={onLaunchSpecimen} />
+            <MobileImmersiveStoryDeck onLaunchSpecimen={onLaunchSpecimen} reduced={false} />
           </div>
         </>
       ) : (
-        <StaticHorizontalGallery onLaunchSpecimen={onLaunchSpecimen} />
+        <MobileImmersiveStoryDeck onLaunchSpecimen={onLaunchSpecimen} reduced />
       )}
     </section>
   );

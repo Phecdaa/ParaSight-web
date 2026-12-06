@@ -34,29 +34,29 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
           </p>
         </div>
 
-        {/* Three Hairline-Topped Facts */}
+        {/* Three Hairline-Topped Facts (Compact 3-col strip on both mobile and desktop) */}
         <motion.dl
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
-          className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8"
+          className="mt-12 grid grid-cols-3 gap-3 sm:mt-16 sm:gap-8"
         >
-          <div className="border-t border-black/[0.09] pt-4">
-            <dt className="font-mono text-[11px] text-[#6E7178]">deteksi multi-sel</dt>
-            <dd className="mt-1.5 font-display text-2xl font-medium tracking-[-0.02em] text-[#0B0C0E]">
+          <div className="border-t border-black/[0.09] pt-3.5 sm:pt-4">
+            <dt className="font-mono text-[10px] text-[#6E7178] sm:text-[11px]">deteksi multi-sel</dt>
+            <dd className="mt-1 font-display text-lg font-medium tracking-[-0.02em] text-[#0B0C0E] sm:mt-1.5 sm:text-2xl">
               YOLOv8n
             </dd>
           </div>
-          <div className="border-t border-black/[0.09] pt-4">
-            <dt className="font-mono text-[11px] text-[#6E7178]">explainable AI</dt>
-            <dd className="mt-1.5 font-display text-2xl font-medium tracking-[-0.02em] text-[#0B0C0E]">
+          <div className="border-t border-black/[0.09] pt-3.5 sm:pt-4">
+            <dt className="font-mono text-[10px] text-[#6E7178] sm:text-[11px]">explainable AI</dt>
+            <dd className="mt-1 font-display text-lg font-medium tracking-[-0.02em] text-[#0B0C0E] sm:mt-1.5 sm:text-2xl">
               Grad-CAM
             </dd>
           </div>
-          <div className="border-t border-black/[0.09] pt-4">
-            <dt className="font-mono text-[11px] text-[#6E7178]">prototipe riset</dt>
-            <dd className="mt-1.5 font-display text-2xl font-medium tracking-[-0.02em] text-[#0B0C0E]">
+          <div className="border-t border-black/[0.09] pt-3.5 sm:pt-4">
+            <dt className="font-mono text-[10px] text-[#6E7178] sm:text-[11px]">prototipe riset</dt>
+            <dd className="mt-1 font-display text-lg font-medium tracking-[-0.02em] text-[#0B0C0E] sm:mt-1.5 sm:text-2xl">
               SDG-3
             </dd>
           </div>
@@ -201,7 +201,7 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
 
             <MagneticButton
               onClick={onEnterWorkspace}
-              className="group inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F5F5F2] px-6 text-sm font-medium text-[#0B0C0E] transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.985]"
+              className="group inline-flex min-h-[50px] w-full shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#F5F5F2] px-6 text-sm font-medium text-[#0B0C0E] transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.985] sm:w-auto"
             >
               <span>Masuk laboratorium</span>
               <ArrowRight

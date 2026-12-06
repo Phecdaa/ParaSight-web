@@ -4,7 +4,7 @@ export default {
     extend: {
       fontFamily: {
         display: ['Geist', 'system-ui', 'sans-serif'],
-        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        condensed: ['"Barlow Condensed"', 'Geist', 'system-ui', 'sans-serif'],
         sans: ['Geist', 'system-ui', 'sans-serif'],
         mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },

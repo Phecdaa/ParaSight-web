@@ -26,13 +26,78 @@ function HeroFallbackVisual() {
   );
 }
 
+/**
+ * Shared synchronized PARASIGHT wordmark layer used for both the solid back layer (z-[8])
+ * and the crisp outline front layer (z-20) so the 3D erythrocyte physically pierces the text.
+ */
+function DualDepthWordmark({
+  variant,
+  wordParallaxX,
+  wordParallaxY,
+  leftWordX,
+  rightWordX,
+  wordScale,
+  wordOpacity,
+}) {
+  const isOutline = variant === 'outline';
+  const Tag = isOutline ? 'div' : 'h1';
+
+  return (
+    <motion.div
+      aria-hidden={isOutline ? 'true' : undefined}
+      style={{ x: wordParallaxX, y: wordParallaxY, willChange: 'transform' }}
+      className={`pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center ${
+        isOutline ? 'z-20' : 'z-[8]'
+      }`}
+    >
+      <Tag
+        aria-label={isOutline ? undefined : 'ParaSight'}
+        className={`flex select-none items-center justify-center font-condensed text-[clamp(4.75rem,18vw,16.5rem)] font-bold uppercase leading-[0.82] tracking-[-0.02em] ${
+          isOutline ? 'hero-word-outline' : 'text-[#0B0C0E]'
+        }`}
+      >
+        <motion.span
+          aria-hidden="true"
+          initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.78, ease: EASE_OUT_EXPO }}
+          style={{
+            x: leftWordX,
+            scale: wordScale,
+            opacity: wordOpacity,
+            willChange: 'transform, opacity',
+          }}
+          className="inline-block"
+        >
+          PARA
+        </motion.span>
+        <motion.span
+          aria-hidden="true"
+          initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.82, delay: 0.06, ease: EASE_OUT_EXPO }}
+          style={{
+            x: rightWordX,
+            scale: wordScale,
+            opacity: wordOpacity,
+            willChange: 'transform, opacity',
+          }}
+          className="inline-block"
+        >
+          SIGHT
+        </motion.span>
+      </Tag>
+    </motion.div>
+  );
+}
+
 function ScrollZoomHero() {
   const wrapperRef = useRef(null);
   const scanProgressRef = useRef(0);
   const [developed, setDeveloped] = useState(false);
   const [manualScan, setManualScan] = useState(false);
 
-  // Subtle stereoscopic counter-parallax on foreground wordmark when moving cursor
+  // Subtle stereoscopic counter-parallax on synchronized back+front wordmark layers
   const rawMouseX = useMotionValue(0);
   const rawMouseY = useMotionValue(0);
   const wordParallaxX = useSpring(rawMouseX, { stiffness: 120, damping: 20, mass: 0.5 });
@@ -62,7 +127,7 @@ function ScrollZoomHero() {
     setDeveloped((prev) => (prev === next ? prev : next));
   });
 
-  // Lando-style kinetic gate split of foreground Para + Sight while 3D camera zooms in
+  // Lando-style kinetic gate split of PARA + SIGHT while 3D camera zooms in
   const leftWordX = useTransform(scrollYProgress, [0.02, 0.38], ['0vw', '-24vw']);
   const rightWordX = useTransform(scrollYProgress, [0.02, 0.38], ['0vw', '24vw']);
   const wordScale = useTransform(scrollYProgress, [0.02, 0.38], [1, 1.24]);
@@ -79,7 +144,27 @@ function ScrollZoomHero() {
       <div className="porcelain-stage-bg sticky top-[60px] flex h-[calc(100svh-60px)] flex-col justify-between overflow-hidden px-4 pb-5 pt-4 sm:top-[65px] sm:h-[calc(100svh-65px)] sm:px-8 sm:pb-6 sm:pt-5">
         <TopographicBackdrop scrollYProgress={scrollYProgress} />
 
-        {/* Full-bleed edge-to-edge Interactive 3D Erythrocyte & Scanner Lens */}
+        {/* Studio Grounded Shadow Glow (z-[5], behind solid text & 3D sculpture) */}
+        <div className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center">
+          <motion.div
+            aria-hidden="true"
+            style={{ scale: shadowScale, opacity: shadowOpacity, willChange: 'transform, opacity' }}
+            className="sculpture-studio-shadow h-[340px] w-[340px] rounded-full sm:h-[540px] sm:w-[540px]"
+          />
+        </div>
+
+        {/* Layer 1 (z-[8]): Solid PARASIGHT BEHIND the 3D erythrocyte */}
+        <DualDepthWordmark
+          variant="solid"
+          wordParallaxX={wordParallaxX}
+          wordParallaxY={wordParallaxY}
+          leftWordX={leftWordX}
+          rightWordX={rightWordX}
+          wordScale={wordScale}
+          wordOpacity={wordOpacity}
+        />
+
+        {/* Layer 2 (z-10): Full-bleed edge-to-edge Interactive 3D Erythrocyte & Scanner Lens */}
         <motion.div
           initial={{ opacity: 0, filter: 'blur(10px)' }}
           animate={{ opacity: 1, filter: 'blur(0px)' }}
@@ -95,68 +180,27 @@ function ScrollZoomHero() {
           </Suspense>
         </motion.div>
 
+        {/* Layer 3 (z-20): Crisp Outline PARASIGHT IN FRONT of the 3D erythrocyte */}
+        <DualDepthWordmark
+          variant="outline"
+          wordParallaxX={wordParallaxX}
+          wordParallaxY={wordParallaxY}
+          leftWordX={leftWordX}
+          rightWordX={rightWordX}
+          wordScale={wordScale}
+          wordOpacity={wordOpacity}
+        />
+
         {/* Subtle Architectural Telemetry Corners */}
-        <div className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 font-mono text-[10px] tracking-[0.14em] text-[#6E7178] sm:text-[11px]">
+        <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 font-mono text-[10px] tracking-[0.14em] text-[#6E7178] sm:text-[11px]">
           <span>01 // OPTIK AI</span>
           <span>YOLOv8n · MOBILENETV2</span>
         </div>
 
-        {/* Center Stage: Studio Shadow + Fluid Stereoscopic Foreground "ParaSight" */}
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center justify-center">
-          <motion.div
-            aria-hidden="true"
-            style={{ scale: shadowScale, opacity: shadowOpacity, willChange: 'transform, opacity' }}
-            className="sculpture-studio-shadow pointer-events-none absolute h-[340px] w-[340px] rounded-full sm:h-[540px] sm:w-[540px]"
-          />
+        {/* Spacer preserving vertical rhythm */}
+        <div className="flex-1" aria-hidden="true" />
 
-          {/* Sculpted Editorial Foreground Wordmark: Architectural Geist Light + Fluid Cormorant Italic */}
-          <motion.div
-            style={{ x: wordParallaxX, y: wordParallaxY, willChange: 'transform' }}
-            className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 items-center justify-center"
-          >
-            <h1
-              aria-label="ParaSight"
-              className="hero-front-word flex select-none items-baseline justify-center text-[clamp(3.85rem,13.5vw,12.5rem)] leading-[0.86] text-[#0B0C0E]"
-            >
-              <motion.span
-                aria-hidden="true"
-                initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
-                style={{
-                  x: leftWordX,
-                  scale: wordScale,
-                  opacity: wordOpacity,
-                  willChange: 'transform, opacity',
-                }}
-                className="inline-block font-display font-light tracking-[-0.045em]"
-              >
-                Para
-              </motion.span>
-              <motion.span
-                aria-hidden="true"
-                initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.9, delay: 0.08, ease: EASE_OUT_EXPO }}
-                style={{
-                  x: rightWordX,
-                  scale: wordScale,
-                  opacity: wordOpacity,
-                  willChange: 'transform, opacity',
-                }}
-                className="inline-flex items-baseline font-serif text-[1.14em] font-light italic tracking-[-0.015em]"
-              >
-                <span>Sight</span>
-                <span
-                  aria-hidden="true"
-                  className="ml-1 inline-block h-[0.1em] w-[0.1em] rounded-full bg-[#B3245F]"
-                />
-              </motion.span>
-            </h1>
-          </motion.div>
-        </div>
-
-        {/* Bottom Telemetry Bar (Interactive tap-to-scan pill on mobile & desktop) */}
+        {/* Bottom Telemetry Bar */}
         <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-2 border-t border-black/[0.09] pt-3.5 sm:gap-3 sm:pt-4">
           <span className="tabular-metric hidden whitespace-nowrap font-mono text-[11px] text-[#6E7178] sm:inline">
             Zoom optik · Scroll
@@ -209,7 +253,7 @@ function ReducedMotionHero() {
     <div className="porcelain-stage-bg relative flex min-h-[calc(100svh-60px)] flex-col justify-between overflow-hidden px-4 pb-6 pt-5 sm:min-h-[calc(100svh-65px)] sm:px-8 sm:pt-6">
       <TopographicBackdrop />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 font-mono text-[10px] tracking-[0.14em] text-[#6E7178] sm:text-[11px]">
+      <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 font-mono text-[10px] tracking-[0.14em] text-[#6E7178] sm:text-[11px]">
         <span>01 // OPTIK AI</span>
         <span>YOLOv8n · MOBILENETV2</span>
       </div>
@@ -217,17 +261,20 @@ function ReducedMotionHero() {
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center justify-center">
         <div
           aria-hidden="true"
-          className="sculpture-studio-shadow pointer-events-none absolute h-[320px] w-[320px] rounded-full sm:h-[480px] sm:w-[480px]"
+          className="sculpture-studio-shadow pointer-events-none absolute z-[5] h-[320px] w-[320px] rounded-full sm:h-[480px] sm:w-[480px]"
         />
+        <h1 className="pointer-events-none absolute inset-x-0 top-1/2 z-[8] -translate-y-1/2 select-none text-center font-condensed text-[clamp(4.75rem,18vw,16.5rem)] font-bold uppercase leading-[0.82] tracking-[-0.02em] text-[#0B0C0E]">
+          PARASIGHT
+        </h1>
         <div className="relative z-10 h-[min(320px,80vw)] w-[min(320px,80vw)] sm:h-[min(480px,60vh)] sm:w-[min(480px,60vh)]">
           <HeroFallbackVisual />
         </div>
-        <h1 className="hero-front-word pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 select-none items-baseline justify-center text-[clamp(3.85rem,13.5vw,12.5rem)] leading-[0.86] text-[#0B0C0E]">
-          <span className="font-display font-light tracking-[-0.045em]">Para</span>
-          <span className="font-serif text-[1.14em] font-light italic tracking-[-0.015em]">
-            Sight
-          </span>
-        </h1>
+        <div
+          aria-hidden="true"
+          className="hero-word-outline pointer-events-none absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 select-none text-center font-condensed text-[clamp(4.75rem,18vw,16.5rem)] font-bold uppercase leading-[0.82] tracking-[-0.02em]"
+        >
+          PARASIGHT
+        </div>
       </div>
 
       <div className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-t border-black/[0.09] pt-4">

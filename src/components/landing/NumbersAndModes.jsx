@@ -190,8 +190,8 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
 
           <div className="relative z-10 mt-10 flex flex-col items-start justify-between gap-8 sm:mt-14 md:flex-row md:items-end">
             <div>
-              <h2 className="font-display text-[clamp(3.5rem,9vw,6.75rem)] font-semibold leading-[0.86] tracking-[-0.05em] text-white">
-                <KineticWord text="Mulai." />
+              <h2 className="font-condensed text-[clamp(4.5rem,11vw,8.5rem)] font-bold uppercase leading-[0.84] tracking-[-0.02em] text-white">
+                <KineticWord text="MULAI." />
               </h2>
               <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-white/65">
                 Uji langsung spesimen referensi atau unggah citra apusan darah di ruang instrumen

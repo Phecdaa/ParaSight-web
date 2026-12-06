@@ -72,13 +72,8 @@ export default function Header({
             className="group flex min-h-[36px] min-w-0 items-center gap-2 rounded-full pr-1 transition-opacity duration-150 hover:opacity-85"
           >
             <GalleryMarkLogo />
-            <span className="flex items-baseline text-[#0B0C0E]">
-              <span className="font-display text-[17px] font-medium tracking-[-0.03em] sm:text-[18px]">
-                Para
-              </span>
-              <span className="font-serif text-[21px] font-normal italic leading-none tracking-[-0.01em] sm:text-[22px]">
-                Sight
-              </span>
+            <span className="font-display text-[17px] font-semibold tracking-[-0.03em] text-[#0B0C0E] sm:text-[18px]">
+              ParaSight
             </span>
           </a>
 

@@ -46,7 +46,7 @@ function DualDepthWordmark({
     <div
       aria-hidden={isOutline ? 'true' : undefined}
       className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
-        isOutline ? 'z-20' : 'z-[8]'
+        isOutline ? 'z-30' : 'z-10'
       }`}
     >
       <motion.div style={{ x: wordParallaxX, y: wordParallaxY, willChange: 'transform' }}>
@@ -145,8 +145,8 @@ function ScrollZoomHero() {
       <div className="porcelain-stage-bg sticky top-[60px] flex h-[calc(100svh-60px)] flex-col justify-between overflow-hidden px-4 pb-5 pt-4 sm:top-[65px] sm:h-[calc(100svh-65px)] sm:px-8 sm:pb-6 sm:pt-5">
         <TopographicBackdrop scrollYProgress={scrollYProgress} />
 
-        {/* Studio Grounded Shadow Glow (z-[5], behind solid text & 3D sculpture) */}
-        <div className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center">
+        {/* Studio Grounded Shadow Glow (z-0, behind solid text & 3D sculpture) */}
+        <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
           <motion.div
             aria-hidden="true"
             style={{ scale: shadowScale, opacity: shadowOpacity, willChange: 'transform, opacity' }}
@@ -154,7 +154,7 @@ function ScrollZoomHero() {
           />
         </div>
 
-        {/* Layer 1 (z-[8]): Solid PARASIGHT BEHIND the 3D erythrocyte */}
+        {/* Layer 1 (z-10): Solid PARASIGHT BEHIND the 3D erythrocyte */}
         <DualDepthWordmark
           variant="solid"
           wordParallaxX={wordParallaxX}
@@ -165,13 +165,10 @@ function ScrollZoomHero() {
           wordOpacity={wordOpacity}
         />
 
-        {/* Layer 2 (z-10): Full-bleed edge-to-edge Interactive 3D Erythrocyte & Scanner Lens */}
+        {/* Layer 2 (z-20): Full-bleed edge-to-edge Interactive 3D Erythrocyte & Scanner Lens */}
         <motion.div
-          initial={{ opacity: 0, filter: 'blur(10px)' }}
-          animate={{ opacity: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
           style={{ opacity: heroExitOpacity, willChange: 'opacity' }}
-          className="pointer-events-none absolute inset-0 z-10"
+          className="pointer-events-none absolute inset-0 z-20"
         >
           <Suspense fallback={<HeroFallbackVisual />}>
             <HeroSculpture3D
@@ -181,7 +178,7 @@ function ScrollZoomHero() {
           </Suspense>
         </motion.div>
 
-        {/* Layer 3 (z-20): Crisp Outline PARASIGHT IN FRONT of the 3D erythrocyte */}
+        {/* Layer 3 (z-30): Crisp Outline PARASIGHT IN FRONT of the 3D erythrocyte */}
         <DualDepthWordmark
           variant="outline"
           wordParallaxX={wordParallaxX}

@@ -54,6 +54,11 @@ export default function HeroSculpture3D({
       renderer.domElement.style.display = 'block';
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
+      const onContextLost = (e) => {
+        e.preventDefault();
+        setWebglFailed(true);
+      };
+      renderer.domElement.addEventListener('webglcontextlost', onContextLost);
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
@@ -353,6 +358,7 @@ export default function HeroSculpture3D({
       startLoop();
 
       return () => {
+        renderer?.domElement?.removeEventListener('webglcontextlost', onContextLost);
         window.removeEventListener('pointermove', handlePointerMove);
         window.removeEventListener('touchstart', handleTouchStart);
         window.removeEventListener('touchmove', handleTouchMove);

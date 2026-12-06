@@ -43,51 +43,52 @@ function DualDepthWordmark({
   const Tag = isOutline ? 'div' : 'h1';
 
   return (
-    <motion.div
+    <div
       aria-hidden={isOutline ? 'true' : undefined}
-      style={{ x: wordParallaxX, y: wordParallaxY, willChange: 'transform' }}
-      className={`pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-center ${
+      className={`pointer-events-none absolute inset-0 flex items-center justify-center ${
         isOutline ? 'z-20' : 'z-[8]'
       }`}
     >
-      <Tag
-        aria-label={isOutline ? undefined : 'ParaSight'}
-        className={`flex select-none items-center justify-center font-condensed text-[clamp(4.75rem,18vw,16.5rem)] font-bold uppercase leading-[0.82] tracking-[-0.02em] ${
-          isOutline ? 'hero-word-outline' : 'text-[#0B0C0E]'
-        }`}
-      >
-        <motion.span
-          aria-hidden="true"
-          initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 0.78, ease: EASE_OUT_EXPO }}
-          style={{
-            x: leftWordX,
-            scale: wordScale,
-            opacity: wordOpacity,
-            willChange: 'transform, opacity',
-          }}
-          className="inline-block"
+      <motion.div style={{ x: wordParallaxX, y: wordParallaxY, willChange: 'transform' }}>
+        <Tag
+          aria-label={isOutline ? undefined : 'ParaSight'}
+          className={`flex select-none items-center justify-center font-condensed text-[clamp(4.75rem,18vw,16.5rem)] font-bold uppercase leading-[0.82] tracking-[-0.02em] ${
+            isOutline ? 'hero-word-outline' : 'text-[#0B0C0E]'
+          }`}
         >
-          PARA
-        </motion.span>
-        <motion.span
-          aria-hidden="true"
-          initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{ duration: 0.82, delay: 0.06, ease: EASE_OUT_EXPO }}
-          style={{
-            x: rightWordX,
-            scale: wordScale,
-            opacity: wordOpacity,
-            willChange: 'transform, opacity',
-          }}
-          className="inline-block"
-        >
-          SIGHT
-        </motion.span>
-      </Tag>
-    </motion.div>
+          <motion.span
+            aria-hidden="true"
+            initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.78, ease: EASE_OUT_EXPO }}
+            style={{
+              x: leftWordX,
+              scale: wordScale,
+              opacity: wordOpacity,
+              willChange: 'transform, opacity',
+            }}
+            className="inline-block"
+          >
+            PARA
+          </motion.span>
+          <motion.span
+            aria-hidden="true"
+            initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.82, delay: 0.06, ease: EASE_OUT_EXPO }}
+            style={{
+              x: rightWordX,
+              scale: wordScale,
+              opacity: wordOpacity,
+              willChange: 'transform, opacity',
+            }}
+            className="inline-block"
+          >
+            SIGHT
+          </motion.span>
+        </Tag>
+      </motion.div>
+    </div>
   );
 }
 

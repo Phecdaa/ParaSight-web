@@ -33,11 +33,7 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
         style={reduced ? undefined : { clipPath: sheetClip }}
         className="bg-[#F5F5F2] text-ink"
       >
-        <div className="mx-auto w-full max-w-[1440px] px-5 pb-20 pt-16 sm:px-10 sm:pb-28 sm:pt-24">
-          <div className="mb-10 flex items-center justify-between border-b border-black/[0.12] pb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-mute">
-            <span>04 — VALIDASI &amp; ARSITEKTUR</span>
-            <span className="hidden sm:inline">NIH MALARIA DATASET · PRECISION PORCELAIN</span>
-          </div>
+        <div className="mx-auto w-full max-w-[1440px] px-5 pb-20 pt-20 sm:px-10 sm:pb-28 sm:pt-28">
         {/* Monumental Validation Figure + Architectural Spec Grid */}
         <div className="grid grid-cols-1 items-end gap-12 lg:grid-cols-12">
           <div ref={numRef} className="lg:col-span-7">
@@ -102,19 +98,16 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
         </div>
 
         {/* Section Header for Mode Portals */}
-        <div className="mt-24 flex flex-col justify-between gap-2 pb-6 sm:flex-row sm:items-end">
+        <div className="mt-24 pb-6">
           <h2
             id="modes-heading"
             className="font-condensed text-[clamp(2rem,4vw,3.25rem)] font-bold uppercase leading-[0.94] tracking-[-0.02em] text-ink"
           >
             Dua Mode Pemeriksaan
           </h2>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute">
-            Pilih spesimen referensi untuk langsung diuji
-          </p>
         </div>
 
-        {/* Interactive Editorial Catalog Rows (landonorris.com inspired — zero raw boxes) */}
+        {/* Interactive Editorial Catalog Rows (landonorris.com inspired — zero slop numbering) */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -124,47 +117,33 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
         >
           {[
             {
-              num: '01',
               mode: 'single',
               sampleId: 'sample-parasitized',
               title: 'Sel Tunggal',
-              meta: 'MobileNetV2 · Sumbu Sigmoid · Komparator Grad-CAM',
-              desc: 'Klasifikasi satu potongan eritrosit dengan verifikasi peta panas aktivasi.',
+              desc: 'Klasifikasi satu potongan eritrosit dengan verifikasi peta panas Grad-CAM.',
               preview: '/samples/parasitized_gradcam.png',
-              previewAlt: 'Pratinjau Grad-CAM sel tunggal',
               roundPreview: true,
             },
             {
-              num: '02',
               mode: 'smear',
               sampleId: 'sample-smear',
               title: 'Apusan Multi-Sel',
-              meta: 'YOLOv8n · Estimasi Parasitemia · Grad-CAM Per Sel',
               desc: 'Deteksi serentak puluhan eritrosit pada bidang pandang apusan darah tipis.',
               preview: '/samples/smear_sample.jpg',
-              previewAlt: 'Pratinjau apusan darah tipis',
               roundPreview: false,
             },
           ].map((row) => (
             <button
-              key={row.num}
+              key={row.mode}
               type="button"
               onClick={() => onLaunchSpecimen(row.mode, row.sampleId)}
               className="group relative flex w-full cursor-pointer flex-col gap-5 py-8 text-left transition-[background-color,transform] duration-200 hover:bg-black/[0.025] active:scale-[0.99] sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-11"
             >
-              <div className="flex items-baseline gap-5 sm:gap-8">
-                <span className="tabular-metric font-mono text-xs font-medium text-giemsa">
-                  {row.num}
-                </span>
-                <div>
-                  <h3 className="font-condensed text-[clamp(2.5rem,5vw,4.25rem)] font-bold uppercase leading-[0.9] tracking-[-0.02em] text-ink transition-transform duration-200 ease-out group-hover:translate-x-1.5">
-                    {row.title}
-                  </h3>
-                  <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">
-                    {row.meta}
-                  </p>
-                  <p className="mt-1.5 max-w-[44ch] text-sm text-graphite">{row.desc}</p>
-                </div>
+              <div>
+                <h3 className="font-condensed text-[clamp(2.5rem,5vw,4.25rem)] font-bold uppercase leading-[0.9] tracking-[-0.02em] text-ink transition-transform duration-200 ease-out group-hover:translate-x-1.5">
+                  {row.title}
+                </h3>
+                <p className="mt-2.5 max-w-[44ch] text-sm text-graphite">{row.desc}</p>
               </div>
 
               <div className="flex items-center justify-between gap-6 sm:justify-end">
@@ -237,27 +216,22 @@ export default function NumbersAndModes({ onEnterWorkspace, onLaunchSpecimen }) 
           <line x1="480" y1="20" x2="480" y2="480" stroke="rgba(245, 245, 242, 0.04)" strokeWidth="1" />
         </svg>
 
-        <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-20 sm:px-10 sm:py-28">
-          <div className="flex items-center justify-between gap-4 border-b border-white/[0.1] pb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-white/55">
-            <span>RUANG INSTRUMEN OPTIK</span>
-            <span className="hidden sm:inline">YOLOv8n · MOBILENETV2 · GRAD-CAM</span>
-          </div>
-
-          <div className="mt-12 flex flex-col items-start justify-between gap-10 md:mt-16 md:flex-row md:items-end">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-24 sm:px-10 sm:py-32">
+          <div className="flex flex-col items-start justify-between gap-10 md:flex-row md:items-end">
             <div>
               <h2 className="font-condensed text-[clamp(4rem,11.5vw,9.5rem)] font-bold uppercase leading-[0.84] tracking-[-0.025em] text-porcelain">
                 <KineticWord text="LABORATORIUM." />
               </h2>
               <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-white/65">
-                Unggah citra apusan darah atau pilih spesimen referensi untuk memulai pemeriksaan.
+                Unggah citra apusan darah atau coba sampel acak untuk memulai pemeriksaan.
               </p>
             </div>
 
             <MagneticButton
               onClick={onEnterWorkspace}
-              className="group inline-flex min-h-[52px] w-full shrink-0 cursor-pointer items-center justify-center gap-3 rounded-full bg-porcelain px-7 font-mono text-xs font-medium uppercase tracking-[0.14em] text-ink transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.97] sm:w-auto"
+              className="group inline-flex min-h-[52px] w-full shrink-0 cursor-pointer items-center justify-center gap-3 rounded-full bg-porcelain px-7 text-xs font-medium uppercase tracking-[0.12em] text-ink transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.97] sm:w-auto"
             >
-              <span>Buka instrumen</span>
+              <span>Buka laboratorium</span>
               <ArrowRight
                 className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-1"
                 strokeWidth={2}

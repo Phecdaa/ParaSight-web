@@ -172,7 +172,7 @@ export default function Header({
           className="group inline-flex min-h-[44px] min-w-0 items-center gap-2.5 pr-1 transition-opacity duration-150 hover:opacity-85 sm:min-h-[36px]"
         >
           <ParaSightMonogram inverted size={24} />
-          <ParaSightWordmark inverted suffix="LAB" compact />
+          <ParaSightWordmark inverted compact />
         </a>
 
         {/* Center: Tactile Segmented Mode Pill */}

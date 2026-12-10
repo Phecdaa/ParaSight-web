@@ -1,6 +1,5 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import {
-  AnimatePresence,
   motion,
   useMotionValue,
   useMotionValueEvent,
@@ -87,8 +86,6 @@ function DualDepthWordmark({
 function ScrollZoomHero() {
   const wrapperRef = useRef(null);
   const scanProgressRef = useRef(0);
-  const [developed, setDeveloped] = useState(false);
-  const [manualScan, setManualScan] = useState(false);
 
   const rawMouseX = useMotionValue(0);
   const rawMouseY = useMotionValue(0);
@@ -113,10 +110,7 @@ function ScrollZoomHero() {
   });
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const mapped = Math.max(0, Math.min(1, (latest - 0.05) / 0.6));
-    scanProgressRef.current = mapped;
-    const next = latest >= 0.3;
-    setDeveloped((prev) => (prev === next ? prev : next));
+    scanProgressRef.current = Math.max(0, Math.min(1, (latest - 0.05) / 0.6));
   });
 
   // Kinetic gate split of PARA + SIGHT while 3D camera orbits & zooms in
@@ -136,8 +130,6 @@ function ScrollZoomHero() {
   const preludeOpacity = useTransform(scrollYProgress, [0.76, 0.94], [0, 1]);
   const preludeY = useTransform(scrollYProgress, [0.76, 0.96], [28, 0]);
 
-  const isScanActive = developed || manualScan;
-
   return (
     <div ref={wrapperRef} className="relative h-[240vh] lg:h-[285vh]">
       {/* Dark-header sentinel covering the final Obsidian color-melt band so Header flips seamlessly */}
@@ -146,7 +138,7 @@ function ScrollZoomHero() {
         data-header-theme="dark"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%]"
       />
-      <div className="porcelain-stage-bg sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-5 pb-5 pt-24 sm:px-10 sm:pb-6 sm:pt-28">
+      <div className="porcelain-stage-bg sticky top-0 flex h-[100svh] flex-col justify-end overflow-hidden px-5 pb-5 pt-24 sm:px-10 sm:pb-6 sm:pt-28">
         <TopographicBackdrop scrollYProgress={scrollYProgress} />
 
         {/* Studio Grounded Shadow Glow */}
@@ -175,10 +167,7 @@ function ScrollZoomHero() {
           className="pointer-events-none absolute inset-0 z-20"
         >
           <Suspense fallback={<HeroFallbackVisual />}>
-            <HeroSculpture3D
-              scanProgressRef={scanProgressRef}
-              staticProgress={manualScan ? 1 : 0}
-            />
+            <HeroSculpture3D scanProgressRef={scanProgressRef} />
           </Suspense>
         </motion.div>
 
@@ -212,60 +201,19 @@ function ScrollZoomHero() {
           </p>
         </motion.div>
 
-        {/* Top Minimal Optical Specification */}
+        {/* Quiet Bottom Scroll Cue */}
         <motion.div
           style={{ opacity: chromeFadeOut }}
-          className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4"
+          className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 border-t border-black/[0.08] pt-3"
         >
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-graphite">
-            Mikroskopi Malaria · AI &amp; Grad-CAM
-          </span>
-          <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-mute sm:inline">
-            1000× OIL IMMERSION · YOLOv8n / MOBILENETV2
-          </span>
-        </motion.div>
-
-        <div className="flex-1" aria-hidden="true" />
-
-        {/* Bottom Architectural Instrument Bar */}
-        <motion.div
-          style={{ opacity: chromeFadeOut }}
-          className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 border-t border-black/[0.1] pt-3"
-        >
-          <span className="tabular-metric inline-flex items-center gap-2.5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.16em] text-mute">
-            <span aria-hidden="true" className="inline-block h-3 w-px bg-ink/40" />
+          <span className="inline-flex items-center gap-2.5 text-xs font-medium tracking-[0.04em] text-mute">
+            <span aria-hidden="true" className="inline-block h-3 w-px bg-ink/35" />
             <span>Scroll</span>
           </span>
 
-          <button
-            type="button"
-            onClick={() => setManualScan((prev) => !prev)}
-            aria-pressed={isScanActive}
-            title="Aktifkan atau nonaktifkan fokus pindai 3D"
-            className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap border border-black/[0.14] bg-porcelain/90 px-4 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink backdrop-blur-sm transition-[border-color,background-color,transform] duration-150 hover:border-black/[0.34] hover:bg-white active:scale-[0.97] sm:min-h-[34px]"
-          >
-            <span
-              className={`h-1.5 w-1.5 transition-colors duration-200 ${
-                isScanActive ? 'bg-giemsa' : 'bg-ink'
-              }`}
-              aria-hidden="true"
-            />
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={isScanActive ? 'scan' : 'idle'}
-                initial={{ opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: 0.14 }}
-              >
-                {isScanActive ? 'Pindai AI aktif' : 'Observasi optik'}
-              </motion.span>
-            </AnimatePresence>
-          </button>
-
           <a
             href="#dokumentasi"
-            className="inline-flex min-h-[42px] items-center gap-1.5 px-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-mute transition-colors duration-150 hover:text-ink sm:min-h-[34px]"
+            className="inline-flex min-h-[42px] items-center gap-1.5 px-2 text-xs font-medium text-mute transition-colors duration-150 hover:text-ink sm:min-h-[34px]"
           >
             <span>Dokumentasi</span>
             <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
@@ -278,17 +226,8 @@ function ScrollZoomHero() {
 
 function ReducedMotionHero() {
   return (
-    <div className="porcelain-stage-bg relative flex min-h-[100svh] flex-col justify-between overflow-hidden px-5 pb-6 pt-24 sm:px-10 sm:pt-28">
+    <div className="porcelain-stage-bg relative flex min-h-[100svh] flex-col justify-end overflow-hidden px-5 pb-6 pt-24 sm:px-10 sm:pt-28">
       <TopographicBackdrop />
-
-      <div className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-graphite">
-          Mikroskopi Malaria · AI &amp; Grad-CAM
-        </span>
-        <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-mute sm:inline">
-          1000× OIL IMMERSION · YOLOv8n / MOBILENETV2
-        </span>
-      </div>
 
       <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-center">
         <div
@@ -309,13 +248,10 @@ function ReducedMotionHero() {
         </div>
       </div>
 
-      <div className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 border-t border-black/[0.1] pt-3">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-mute">
-          ParaSight Optics
-        </span>
+      <div className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-end border-t border-black/[0.08] pt-3">
         <a
           href="#dokumentasi"
-          className="inline-flex min-h-[42px] items-center gap-1.5 px-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-mute hover:text-ink sm:min-h-[34px]"
+          className="inline-flex min-h-[42px] items-center gap-1.5 px-2 text-xs font-medium text-mute hover:text-ink sm:min-h-[34px]"
         >
           <span>Dokumentasi</span>
           <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />

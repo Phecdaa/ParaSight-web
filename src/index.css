@@ -10,10 +10,11 @@
     --bg-stone: #ecece8;
     --ink: #0b0c0e;
     --graphite: #3a3d42;
-    --mute: #6e7178;
+    --mute: #595c63;
     --hairline: rgba(11, 12, 14, 0.09);
     --giemsa: #b3245f;
     --bio: #0f8a5f;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   html {
@@ -21,6 +22,8 @@
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: rgba(179, 36, 95, 0.12);
+    touch-action: manipulation;
   }
 
   body {
@@ -28,12 +31,19 @@
     min-height: 100vh;
     background-color: var(--bg-porcelain);
     color: var(--ink);
-    font-family: 'Geist', system-ui, sans-serif;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    caret-color: var(--giemsa);
   }
 
   html,
   body {
     overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   ::selection {
@@ -43,6 +53,17 @@
 
   :focus-visible {
     outline: 2px solid #0b0c0e;
+    outline-offset: 2px;
+  }
+
+  .darkroom-surface {
+    color-scheme: dark;
+  }
+
+  .darkroom-surface :focus-visible,
+  [data-header-theme='dark'] :focus-visible,
+  dialog.darkroom-dialog :focus-visible {
+    outline: 2px solid #f5f5f2;
     outline-offset: 2px;
   }
 
@@ -71,43 +92,82 @@
     appearance: none;
     height: 4px;
     border-radius: 9999px;
-    background: rgba(11, 12, 14, 0.14);
+    background: rgba(11, 12, 14, 0.16);
     cursor: pointer;
   }
 
   input[type='range'].gallery-range::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    height: 16px;
-    width: 16px;
+    height: 18px;
+    width: 18px;
     border-radius: 9999px;
     background: #0b0c0e;
     border: 2px solid #ffffff;
-    box-shadow: 0 0 0 1px rgba(11, 12, 14, 0.2);
-    transition: background-color 150ms ease;
+    box-shadow: 0 0 0 1px rgba(11, 12, 14, 0.22);
+    transition: transform 150ms var(--ease-out), background-color 150ms ease;
   }
 
   input[type='range'].gallery-range::-moz-range-thumb {
-    height: 16px;
-    width: 16px;
+    height: 18px;
+    width: 18px;
     border-radius: 9999px;
     background: #0b0c0e;
     border: 2px solid #ffffff;
-    box-shadow: 0 0 0 1px rgba(11, 12, 14, 0.2);
+    box-shadow: 0 0 0 1px rgba(11, 12, 14, 0.22);
+  }
+  /* Precision darkroom range slider */
+  input[type='range'].darkroom-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    border-radius: 9999px;
+    background: rgba(245, 245, 242, 0.16);
+    cursor: pointer;
+  }
+
+  input[type='range'].darkroom-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 16px;
+    width: 16px;
+    border-radius: 2px;
+    background: #f5f5f2;
+    border: 1.5px solid #090a0c;
+    box-shadow: 0 0 0 1px rgba(245, 245, 242, 0.35);
+    transition: transform 150ms var(--ease-out), background-color 150ms ease;
+  }
+
+  input[type='range'].darkroom-range::-moz-range-thumb {
+    height: 16px;
+    width: 16px;
+    border-radius: 2px;
+    background: #f5f5f2;
+    border: 1.5px solid #090a0c;
+    box-shadow: 0 0 0 1px rgba(245, 245, 242, 0.35);
   }
 }
 
 @layer components {
   .btn-ink {
-    @apply inline-flex min-h-[44px] select-none cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0B0C0E] px-6 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#25272B] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex min-h-[44px] select-none cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#25272B] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .btn-ghost {
-    @apply inline-flex min-h-[44px] select-none cursor-pointer items-center justify-center gap-2 rounded-full border border-black/[0.09] bg-white px-5 text-sm font-medium text-[#0B0C0E] transition-[border-color,background-color,transform] duration-150 hover:border-black/[0.2] hover:bg-[#FAFAF8] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex min-h-[44px] select-none cursor-pointer items-center justify-center gap-2 rounded-full border border-black/[0.09] bg-white px-5 text-sm font-medium text-ink transition-[border-color,background-color,transform] duration-150 hover:border-black/[0.2] hover:bg-[#FAFAF8] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   .btn-tool {
-    @apply inline-flex min-h-[44px] select-none cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3.5 text-xs font-medium text-[#3A3D42] transition-[background-color,color,border-color] duration-150 hover:border-black/[0.18] hover:bg-[#F7F7F4] hover:text-[#0B0C0E] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[36px];
+    @apply inline-flex min-h-[44px] select-none cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/[0.09] bg-white px-3.5 text-xs font-medium text-graphite transition-[background-color,color,border-color,transform] duration-150 hover:border-black/[0.18] hover:bg-[#F7F7F4] hover:text-ink active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[36px];
+  }
+
+  /* Darkroom instrument buttons */
+  .btn-lab-primary {
+    @apply inline-flex min-h-[46px] select-none cursor-pointer items-center justify-center gap-2.5 bg-porcelain px-5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink transition-[background-color,color,transform] duration-150 hover:bg-white active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-35;
+  }
+
+  .btn-lab-tool {
+    @apply inline-flex min-h-[40px] select-none cursor-pointer items-center justify-center gap-1.5 border border-white/[0.11] bg-[#121418] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-white/75 transition-[background-color,color,border-color,transform] duration-150 hover:border-white/[0.26] hover:bg-[#191C22] hover:text-white active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-30 sm:min-h-[34px];
   }
 
   .tabular-metric {
@@ -115,23 +175,28 @@
   }
 
   .porcelain-stage-bg {
-    background-color: #f5f5f2;
+    background-color: var(--bg-porcelain);
     background-image:
       radial-gradient(
-        circle at 50% 48%,
-        rgba(255, 255, 255, 0.92) 0%,
-        rgba(245, 245, 242, 0.4) 52%,
-        rgba(226, 225, 218, 0.65) 100%
+        circle at 50% 46%,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(245, 245, 242, 0.45) 48%,
+        rgba(222, 220, 212, 0.72) 100%
       ),
-      radial-gradient(rgba(11, 12, 14, 0.055) 0.75px, transparent 0.75px);
-    background-size: 100% 100%, 24px 24px;
+      radial-gradient(
+        circle at 78% 24%,
+        rgba(179, 36, 95, 0.055) 0%,
+        transparent 46%
+      ),
+      radial-gradient(rgba(11, 12, 14, 0.06) 0.75px, transparent 0.75px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
   }
 
   .stone-stage-bg {
-    background-color: #ecece8;
+    background-color: var(--bg-stone);
     background-image:
-      radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.55) 0%, transparent 65%),
-      radial-gradient(rgba(11, 12, 14, 0.05) 0.75px, transparent 0.75px);
+      radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.6) 0%, transparent 65%),
+      radial-gradient(rgba(11, 12, 14, 0.055) 0.75px, transparent 0.75px);
     background-size: 100% 100%, 24px 24px;
   }
 
@@ -139,8 +204,8 @@
     background: radial-gradient(
       circle at 50% 52%,
       rgba(11, 12, 14, 0.16) 0%,
-      rgba(179, 36, 95, 0.08) 32%,
-      rgba(11, 12, 14, 0.04) 54%,
+      rgba(179, 36, 95, 0.09) 34%,
+      rgba(11, 12, 14, 0.04) 56%,
       transparent 72%
     );
     filter: blur(18px);
@@ -158,13 +223,24 @@
   }
 
   .font-condensed {
-    font-family: 'Barlow Condensed', 'Geist', system-ui, sans-serif;
+    font-family: 'Barlow Condensed', 'IBM Plex Sans', system-ui, sans-serif;
   }
 
   @media (min-width: 640px) {
     .hero-word-outline {
       -webkit-text-stroke: 2px rgba(11, 12, 14, 0.88);
     }
+  }
+}
+
+/* Hover lift only on devices with fine pointer (prevents sticky hover on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out),
+      background-color 200ms ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
   }
 }
 
@@ -209,6 +285,64 @@
   box-shadow: inset 0 1px 0 rgba(11, 12, 14, 0.04);
 }
 
+/* Obsidian darkroom optical stage for immersive microscope console */
+.darkroom-stage {
+  background-color: #07080a;
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.045) 0%, rgba(179, 36, 95, 0.03) 34%, transparent 64%),
+    linear-gradient(to right, rgba(245, 245, 242, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 245, 242, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+.darkroom-vignette {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    transparent 52%,
+    rgba(3, 4, 5, 0.58) 100%
+  );
+}
+
+.darkroom-specimen-disc {
+  position: relative;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 45%, #16181e, #050608 76%);
+  box-shadow:
+    0 0 0 1px rgba(245, 245, 242, 0.14),
+    0 0 0 10px rgba(245, 245, 242, 0.025),
+    0 32px 72px -18px rgba(0, 0, 0, 0.85);
+}
+
+.darkroom-specimen-disc::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.12), transparent 36%);
+}
+
+.lab-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 245, 242, 0.16) transparent;
+}
+.lab-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.lab-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(245, 245, 242, 0.16);
+  border-radius: 2px;
+}
+.lab-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(245, 245, 242, 0.32);
+}
+
+dialog.darkroom-dialog::backdrop {
+  background: rgba(5, 6, 8, 0.78);
+  backdrop-filter: blur(8px);
+}
+
 /* Soft circular aperture vignette mask smoothing jagged NIH cutout pixels */
 .aperture-mask {
   -webkit-mask-image: radial-gradient(circle at center, #000 62%, rgba(0, 0, 0, 0.84) 76%, transparent 94%);
@@ -235,7 +369,6 @@
 
 .optical-scan-beam {
   animation: optical-scan 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: transform, opacity;
 }
 
 /* Light archival scrollbars */
@@ -268,13 +401,16 @@ dialog.gallery-dialog::backdrop {
   backdrop-filter: blur(4px);
 }
 
+/* Surgical reduced-motion: disable decorative loops & scroll smoothing, keep gentle state feedback */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+  .optical-scan-beam {
+    animation: none;
+    opacity: 0;
+  }
+  .hover-lift:hover {
+    transform: none;
   }
 }

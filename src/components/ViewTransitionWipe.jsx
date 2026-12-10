@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
+import { ParaSightMonogram } from './BrandMark.jsx';
 
-const WIPE_EASE = [0.16, 1, 0.3, 1];
+const WIPE_EASE = [0.23, 1, 0.32, 1];
 
 export default function ViewTransitionWipe({ phase }) {
   if (phase === 'idle') return null;
@@ -12,24 +13,26 @@ export default function ViewTransitionWipe({ phase }) {
       aria-hidden="true"
       initial={{ scaleY: 0 }}
       animate={{ scaleY: isCovering ? 1 : 0 }}
-      transition={{ duration: 0.2, ease: WIPE_EASE }}
+      transition={{ duration: 0.22, ease: WIPE_EASE }}
       style={{
         transformOrigin: isCovering ? 'bottom' : 'top',
         willChange: 'transform',
       }}
-      className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-[#0B0C0E]"
+      className="pointer-events-none fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-[#090A0C]"
     >
-      <motion.svg
-        width="48"
-        height="48"
-        viewBox="0 0 48 48"
-        fill="none"
-        animate={{ opacity: isCovering ? 1 : 0, scale: isCovering ? 1 : 0.9 }}
+      <motion.div
+        animate={{
+          opacity: isCovering ? 1 : 0,
+          scale: isCovering ? 1 : 0.94,
+        }}
         transition={{ duration: 0.16, ease: WIPE_EASE }}
+        className="flex flex-col items-center gap-3"
       >
-        <circle cx="24" cy="24" r="21" stroke="#F5F5F2" strokeWidth="2.2" />
-        <circle cx="24" cy="24" r="8.5" fill="#B3245F" />
-      </motion.svg>
+        <ParaSightMonogram inverted size={44} />
+        <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/45">
+          PARASIGHT OPTICS
+        </span>
+      </motion.div>
     </motion.div>
   );
 }

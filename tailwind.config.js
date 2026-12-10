@@ -3,10 +3,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Geist', 'system-ui', 'sans-serif'],
-        condensed: ['"Barlow Condensed"', 'Geist', 'system-ui', 'sans-serif'],
-        sans: ['Geist', 'system-ui', 'sans-serif'],
-        mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        condensed: ['"Barlow Condensed"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
         porcelain: '#F5F5F2',
@@ -14,7 +14,7 @@ export default {
         stone: '#ECECE8',
         ink: '#0B0C0E',
         graphite: '#3A3D42',
-        mute: '#6E7178',
+        mute: '#595C63',
         giemsa: '#B3245F',
         bio: '#0F8A5F',
       },

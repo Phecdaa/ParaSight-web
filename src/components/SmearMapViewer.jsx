@@ -72,6 +72,7 @@ function InteractiveSmearCanvas({
     if (zoom <= 1 || e.button !== 0) return;
     const vp = viewportRef.current;
     if (!vp) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     dragStateRef.current = {
       active: true,
       moved: false,
@@ -119,23 +120,24 @@ function InteractiveSmearCanvas({
       onPointerUp={endDrag}
       onPointerLeave={endDrag}
       onPointerCancel={endDrag}
-      className={`light-table relative overflow-auto p-4 sm:p-6 ${maxViewportClass} ${
-        zoom > 1 ? (dragging ? 'cursor-grabbing select-none' : 'cursor-grab') : ''
+      className={`darkroom-stage lab-scroll relative overflow-auto p-4 sm:p-6 ${maxViewportClass} ${
+        zoom > 1 ? (dragging ? 'touch-none cursor-grabbing select-none' : 'touch-none cursor-grab') : ''
       }`}
     >
-      <div className="flex min-h-[220px] min-w-full items-center justify-center">
-        {/* Archival white slide mat on light table */}
+      <div className="flex min-h-[220px] w-max min-w-full">
         <div
-          className="relative shrink-0 overflow-hidden rounded-[6px] border border-black/[0.08] bg-white p-1.5 shadow-[0_1px_2px_rgba(11,12,14,0.06),0_24px_48px_-24px_rgba(11,12,14,0.22)] transition-[width] duration-150 ease-out"
+          className="relative m-auto shrink-0 overflow-hidden border border-white/[0.14] bg-[#0B0C0E] p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
           style={{
             width: `${displayWidth}px`,
             maxWidth: zoom === 1 ? '100%' : 'none',
           }}
         >
-          <div className="relative overflow-hidden rounded-[3px]">
+          <div className="relative overflow-hidden">
             <img
               src={annotatedUrl}
               alt="Citra apusan darah dengan anotasi kotak sel"
+              width={imageWidth}
+              height={imageHeight}
               draggable={false}
               className="block h-auto w-full select-none"
             />
@@ -150,7 +152,7 @@ function InteractiveSmearCanvas({
                   {cells.map((cell) => {
                     const [x1, y1, x2, y2] = cell.bbox;
                     const active = cell.index === selectedCellIndex;
-                    const sw = Math.max(2, Math.round(Math.max(imageWidth, imageHeight) / 180));
+                    const sw = Math.max(2, Math.round(Math.max(imageWidth, imageHeight) / 170));
                     return (
                       <rect
                         key={cell.index}
@@ -158,8 +160,8 @@ function InteractiveSmearCanvas({
                         y={y1}
                         width={Math.max(1, x2 - x1)}
                         height={Math.max(1, y2 - y1)}
-                        fill={active ? 'rgba(11, 12, 14, 0.12)' : 'transparent'}
-                        stroke={active ? '#0B0C0E' : 'transparent'}
+                        fill={active ? 'rgba(245, 245, 242, 0.16)' : 'transparent'}
+                        stroke={active ? '#F5F5F2' : 'transparent'}
                         strokeWidth={sw}
                       />
                     );
@@ -182,8 +184,8 @@ function InteractiveSmearCanvas({
                       aria-label={`Sel #${cell.index}: ${cell.prediction}, keyakinan ${Number(
                         cell.confidence
                       ).toFixed(1)}%`}
-                      className={`absolute cursor-pointer rounded-sm transition-colors duration-150 ${
-                        active ? 'ring-2 ring-[#0B0C0E]' : 'hover:bg-black/10'
+                      className={`absolute cursor-pointer transition-colors duration-150 ${
+                        active ? 'ring-2 ring-porcelain' : 'hover:bg-white/15'
                       }`}
                       style={{
                         left: `min(calc(100% - 22px), ${Math.max(0, left)}%)`,
@@ -211,20 +213,20 @@ function ZoomControls({ zoom, onZoomChange, compact = false }) {
   const canIn = idx < ZOOM_STEPS.length - 1;
 
   return (
-    <div className="inline-flex items-center rounded-lg border border-black/[0.09] bg-white p-0.5">
+    <div className="inline-flex items-center border border-white/[0.1] bg-[#07080A] p-0.5">
       <button
         type="button"
         disabled={!canOut}
         onClick={() => canOut && onZoomChange(ZOOM_STEPS[idx - 1])}
         aria-label="Perkecil tampilan apusan"
         title="Perkecil"
-        className={`inline-flex cursor-pointer items-center justify-center rounded text-[#6E7178] transition-colors duration-150 hover:bg-black/[0.03] hover:text-[#0B0C0E] disabled:cursor-not-allowed disabled:opacity-30 ${
-          compact ? 'h-9 w-9 sm:h-8 sm:w-8' : 'h-10 w-10 sm:h-8 sm:w-8'
+        className={`inline-flex cursor-pointer items-center justify-center text-white/55 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-25 ${
+          compact ? 'h-8 w-8 sm:h-7 sm:w-7' : 'h-9 w-9 sm:h-7 sm:w-7'
         }`}
       >
         <ZoomOut className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
       </button>
-      <span className="tabular-metric min-w-[2.75rem] text-center font-mono text-xs font-medium text-[#0B0C0E]">
+      <span className="tabular-metric min-w-[2.5rem] text-center font-mono text-[11px] font-medium text-porcelain">
         {zoom}×
       </span>
       <button
@@ -233,8 +235,8 @@ function ZoomControls({ zoom, onZoomChange, compact = false }) {
         onClick={() => canIn && onZoomChange(ZOOM_STEPS[idx + 1])}
         aria-label="Perbesar tampilan apusan"
         title="Perbesar"
-        className={`inline-flex cursor-pointer items-center justify-center rounded text-[#6E7178] transition-colors duration-150 hover:bg-black/[0.03] hover:text-[#0B0C0E] disabled:cursor-not-allowed disabled:opacity-30 ${
-          compact ? 'h-9 w-9 sm:h-8 sm:w-8' : 'h-10 w-10 sm:h-8 sm:w-8'
+        className={`inline-flex cursor-pointer items-center justify-center text-white/55 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-25 ${
+          compact ? 'h-8 w-8 sm:h-7 sm:w-7' : 'h-9 w-9 sm:h-7 sm:w-7'
         }`}
       >
         <ZoomIn className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
@@ -244,9 +246,9 @@ function ZoomControls({ zoom, onZoomChange, compact = false }) {
           type="button"
           onClick={() => onZoomChange(1)}
           aria-label="Atur ulang zoom ke pas di lensa"
-          title="Pas di lensa (1×)"
-          className={`inline-flex cursor-pointer items-center justify-center rounded text-[#6E7178] transition-colors duration-150 hover:bg-black/[0.03] hover:text-[#0B0C0E] ${
-            compact ? 'h-9 w-9 sm:h-8 sm:w-8' : 'h-10 w-10 sm:h-8 sm:w-8'
+          title="Reset zoom (1×)"
+          className={`inline-flex cursor-pointer items-center justify-center text-white/55 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white ${
+            compact ? 'h-8 w-8 sm:h-7 sm:w-7' : 'h-9 w-9 sm:h-7 sm:w-7'
           }`}
         >
           <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
@@ -295,10 +297,12 @@ export default function SmearMapViewer({
   return (
     <div>
       {/* Inline Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.08] bg-[#FAFAF8] px-4 py-2.5 sm:px-6">
-        <div className="flex items-center gap-2.5 text-xs">
-          <span className="font-medium text-[#0B0C0E]">Peta Anotasi Apusan</span>
-          <span className="tabular-metric hidden font-mono text-[#6E7178] sm:inline">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0B0C0E] px-4 py-2.5 sm:px-6">
+        <div className="flex items-center gap-3 text-xs">
+          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-porcelain">
+            Peta Anotasi Apusan
+          </span>
+          <span className="tabular-metric hidden font-mono text-[10px] text-white/40 sm:inline">
             {imageWidth}×{imageHeight} px
           </span>
         </div>
@@ -308,25 +312,32 @@ export default function SmearMapViewer({
 
           <button
             type="button"
-            className="btn-tool"
+            className="btn-lab-tool"
             onClick={() => {
               setModalZoom(zoom);
               setModalOpen(true);
             }}
-            title="Buka tampilan layar penuh"
+            aria-label="Buka tampilan layar penuh"
+            title="Layar Penuh"
           >
             <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
             <span className="hidden sm:inline">Layar Penuh</span>
           </button>
 
-          <button type="button" className="btn-tool" onClick={onDownload}>
+          <button
+            type="button"
+            className="btn-lab-tool"
+            onClick={onDownload}
+            aria-label="Unduh citra anotasi JPG"
+            title="Unduh JPG"
+          >
             <Download className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
             <span className="hidden sm:inline">Unduh JPG</span>
           </button>
         </div>
       </div>
 
-      {/* Inline Bounded Light Table Canvas */}
+      {/* Inline Bounded Darkroom Canvas */}
       <InteractiveSmearCanvas
         annotatedUrl={annotatedUrl}
         imageWidth={imageWidth}
@@ -340,40 +351,40 @@ export default function SmearMapViewer({
       />
 
       {/* Legend + Selected Cell Readout */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.08] bg-[#FAFAF8] px-4 py-2.5 text-xs text-[#6E7178] sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#0B0C0E] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/50 sm:px-6">
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#B3245F]" />
+            <span className="h-2 w-2 bg-[#E3407B]" />
             <span>Parasitized</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#0F8A5F]" />
+            <span className="h-2 w-2 bg-emerald-400" />
             <span>Uninfected</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full border border-[#0B0C0E] bg-transparent" />
+            <span className="h-2 w-2 border border-porcelain bg-transparent" />
             <span>Aktif</span>
           </span>
           {zoom > 1 && (
-            <span className="inline-flex items-center gap-1 font-medium text-[#0B0C0E]">
+            <span className="inline-flex items-center gap-1 text-porcelain">
               <Move className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
-              <span>Geser untuk menelusuri</span>
+              <span>Seret untuk geser</span>
             </span>
           )}
         </div>
 
         {selectedCell ? (
-          <p className="tabular-metric font-mono text-xs text-[#0B0C0E]">
+          <p className="tabular-metric text-porcelain">
             Sel #{selectedCell.index} · {selectedCell.prediction} ·{' '}
             {Number(selectedCell.confidence).toFixed(1)}% · Sigmoid{' '}
             {Number(selectedCell.raw_sigmoid).toFixed(3)}
           </p>
         ) : (
-          <span>Klik sel pada gambar untuk melihat Grad-CAM</span>
+          <span>Klik sel pada peta untuk inspeksi Grad-CAM</span>
         )}
       </div>
 
-      {/* On-Demand Fullscreen Gallery Lightbox (<dialog>) */}
+      {/* Fullscreen Darkroom Lightbox (<dialog>) */}
       <dialog
         ref={dialogRef}
         data-lenis-prevent
@@ -385,25 +396,31 @@ export default function SmearMapViewer({
         onClick={(e) => {
           if (e.target === dialogRef.current) setModalOpen(false);
         }}
-        className="gallery-dialog m-auto h-[90vh] w-[calc(100%-1.5rem)] max-w-6xl overflow-hidden rounded-2xl border border-black/[0.08] bg-white p-0 text-[#0B0C0E] shadow-2xl"
+        className="darkroom-dialog m-auto h-[92vh] w-[calc(100%-1.5rem)] max-w-6xl overflow-hidden border border-white/[0.14] bg-[#090A0C] p-0 text-porcelain shadow-2xl"
       >
         <div className="flex h-full flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.08] bg-[#FAFAF8] px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0B0C0E] px-4 py-3 sm:px-5">
             <div className="min-w-0">
               <h3
                 id="smear-fullscreen-title"
-                className="truncate font-display text-base font-medium tracking-[-0.02em] text-[#0B0C0E]"
+                className="truncate font-mono text-xs font-medium uppercase tracking-[0.12em] text-porcelain"
               >
                 Inspeksi Apusan — {item.name}
               </h3>
-              <p className="tabular-metric font-mono text-xs text-[#6E7178]">
+              <p className="tabular-metric mt-0.5 font-mono text-[10px] text-white/45">
                 {imageWidth}×{imageHeight} px · {cells.length} sel terdeteksi
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <ZoomControls zoom={modalZoom} onZoomChange={setModalZoom} compact />
-              <button type="button" className="btn-tool" onClick={onDownload}>
+              <button
+                type="button"
+                className="btn-lab-tool"
+                onClick={onDownload}
+                aria-label="Unduh citra anotasi JPG"
+                title="Unduh JPG"
+              >
                 <Download className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
                 <span className="hidden sm:inline">Unduh JPG</span>
               </button>
@@ -412,7 +429,7 @@ export default function SmearMapViewer({
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Tutup tampilan layar penuh"
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-black/[0.09] bg-white text-[#6E7178] transition-colors hover:border-black/[0.2] hover:text-[#0B0C0E]"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-white/[0.12] bg-[#121418] text-white/60 transition-colors hover:border-white/[0.28] hover:text-white"
               >
                 <X className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               </button>
@@ -433,14 +450,14 @@ export default function SmearMapViewer({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.08] bg-[#FAFAF8] px-4 py-2.5 text-xs text-[#6E7178] sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0B0C0E] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/45 sm:px-5">
             <span>
               {modalZoom > 1
-                ? 'Seret gambar untuk menelusuri · Klik kotak sel untuk memilih'
+                ? 'Seret untuk menelusuri · Klik kotak sel untuk memilih'
                 : 'Gunakan + untuk memperbesar atau klik kotak sel'}
             </span>
             {selectedCell && (
-              <p className="tabular-metric font-mono text-[#0B0C0E]">
+              <p className="tabular-metric text-porcelain">
                 Sel #{selectedCell.index} · {selectedCell.prediction} ·{' '}
                 {Number(selectedCell.confidence).toFixed(1)}% · Sigmoid{' '}
                 {Number(selectedCell.raw_sigmoid).toFixed(3)}

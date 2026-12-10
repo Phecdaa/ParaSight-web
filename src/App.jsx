@@ -376,14 +376,22 @@ export default function App() {
           }
         : null;
 
+  const isWorkspace = activeView === 'workspace';
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-[#F5F5F2] text-[#0B0C0E]">
+      <div
+        className={`flex min-h-screen flex-col ${
+          isWorkspace
+            ? 'darkroom-surface bg-[#090A0C] text-porcelain lg:h-[100svh] lg:overflow-hidden'
+            : 'bg-porcelain text-ink'
+        }`}
+      >
         <a
-          href={activeView === 'workspace' ? '#optical-stage' : '#main-content'}
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-[#0B0C0E] focus:px-4 focus:py-2 focus:text-xs focus:font-medium focus:text-white"
+          href={isWorkspace ? '#optical-stage' : '#main-content'}
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:bg-porcelain focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-medium focus:uppercase focus:text-ink"
         >
-          {activeView === 'workspace' ? 'Langsung ke ruang mikroskop' : 'Langsung ke konten utama'}
+          {isWorkspace ? 'Langsung ke ruang mikroskop' : 'Langsung ke konten utama'}
         </a>
 
         <Header
@@ -402,18 +410,17 @@ export default function App() {
             <motion.main
               key="landing"
               id="main-content"
-              initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(6px)' }}
+              initial={reduced ? false : { opacity: 0, y: 12 }}
               animate={{
                 opacity: 1,
                 y: 0,
-                filter: 'blur(0px)',
-                transitionEnd: { filter: 'none', transform: 'none' },
+                transitionEnd: { transform: 'none' },
               }}
-              exit={reduced ? undefined : { opacity: 0, y: -12, filter: 'blur(4px)' }}
+              exit={reduced ? undefined : { opacity: 0, y: -8 }}
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: 0.34, ease: VIEW_EASE }
+                  : { duration: 0.28, ease: VIEW_EASE }
               }
               className="flex-1"
             >
@@ -426,80 +433,91 @@ export default function App() {
             <motion.main
               key="workspace"
               id="main-content"
-              initial={reduced ? false : { opacity: 0, y: 16, filter: 'blur(6px)' }}
+              initial={reduced ? false : { opacity: 0 }}
               animate={{
                 opacity: 1,
-                y: 0,
-                filter: 'blur(0px)',
-                transitionEnd: { filter: 'none', transform: 'none' },
+                transitionEnd: { transform: 'none' },
               }}
-              exit={reduced ? undefined : { opacity: 0, y: -12, filter: 'blur(4px)' }}
+              exit={reduced ? undefined : { opacity: 0 }}
               transition={
                 reduced
                   ? { duration: 0 }
-                  : { duration: 0.34, ease: VIEW_EASE }
+                  : { duration: 0.22, ease: VIEW_EASE }
               }
-              className="grid flex-1 grid-cols-1 bg-[#F5F5F2] lg:grid-cols-[324px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
+              className="flex min-h-0 flex-1 flex-col bg-[#090A0C] lg:overflow-hidden"
             >
-              <UploadPanel
-                mode={mode}
-                samples={SPECIMEN_SAMPLES[mode]}
-                selectedSample={selectedSample}
-                stagedFile={stagedFile}
-                stagedPreviewUrl={stagedPreviewUrl}
-                onStageFile={handleStageFile}
-                onClearStaged={handleClearStaged}
-                onSelectSample={handleSelectSample}
-                onAnalyze={handleAnalyzeActiveStage}
-                onRetry={handleRetry}
-                canRetry={canRetry}
-                loading={loading}
-                elapsedSeconds={elapsedSeconds}
-                error={error}
-                sleeping={health.state === 'down'}
-                onWakeServer={checkHealth}
-                className="order-1 border-b border-black/[0.07] bg-[#F5F5F2] lg:col-start-1 lg:row-start-1 lg:border-b-0 lg:border-r"
-              />
+              <h1 className="sr-only">Laboratorium Skrining Malaria ParaSight</h1>
 
-              <section
-                id="optical-stage"
-                aria-label="Ruang mikroskop optik dan inspektor Grad-CAM"
-                aria-live="polite"
-                className="order-2 flex min-w-0 flex-1 scroll-mt-4 flex-col bg-white lg:col-start-2 lg:row-span-2 lg:row-start-1"
-              >
-                <ResultPanel
-                  mode={mode}
-                  item={active}
-                  stagePreview={stagePreview}
-                  loading={loading}
-                  elapsedSeconds={elapsedSeconds}
-                  selectedCellIndex={selectedCellIndex}
-                  onSelectCell={setSelectedCellIndex}
-                  onDropFile={handleStageFile}
-                />
-                {active && (
-                  <div className="border-t border-black/[0.08]">
-                    <GradcamInspector
-                      item={active}
-                      selectedCellIndex={selectedCellIndex}
-                      onSelectCell={setSelectedCellIndex}
-                    />
-                  </div>
-                )}
-              </section>
+              <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[316px_minmax(0,1fr)]">
+                {/* Left Instrument Rail: Specimen Cassette + Session Log */}
+                <aside className="lab-scroll order-1 flex flex-col border-b border-white/[0.08] bg-[#0B0C0E] lg:h-full lg:overflow-y-auto lg:border-b-0 lg:border-r">
+                  <UploadPanel
+                    mode={mode}
+                    samples={SPECIMEN_SAMPLES[mode]}
+                    selectedSample={selectedSample}
+                    stagedFile={stagedFile}
+                    stagedPreviewUrl={stagedPreviewUrl}
+                    onStageFile={handleStageFile}
+                    onClearStaged={handleClearStaged}
+                    onSelectSample={handleSelectSample}
+                    onAnalyze={handleAnalyzeActiveStage}
+                    onRetry={handleRetry}
+                    canRetry={canRetry}
+                    loading={loading}
+                    elapsedSeconds={elapsedSeconds}
+                    error={error}
+                    sleeping={health.state === 'down'}
+                    onWakeServer={checkHealth}
+                  />
 
-              <SessionQueue
-                items={items}
-                activeId={activeId}
-                onSelect={handleSelectItem}
-                className="order-3 border-t border-black/[0.07] bg-[#F5F5F2] lg:col-start-1 lg:row-start-2 lg:border-r"
-              />
+                  <SessionQueue
+                    items={items}
+                    activeId={activeId}
+                    onSelect={handleSelectItem}
+                    className="border-t border-white/[0.08]"
+                  />
+                </aside>
+
+                {/* Main Darkroom Optical Stage & Grad-CAM Inspector */}
+                <section
+                  id="optical-stage"
+                  aria-label="Ruang mikroskop optik dan inspektor Grad-CAM"
+                  aria-live="polite"
+                  className="lab-scroll order-2 flex min-w-0 flex-1 scroll-mt-4 flex-col bg-[#07080A] lg:h-full lg:overflow-y-auto"
+                >
+                  <ResultPanel
+                    mode={mode}
+                    item={active}
+                    stagePreview={stagePreview}
+                    loading={loading}
+                    elapsedSeconds={elapsedSeconds}
+                    selectedCellIndex={selectedCellIndex}
+                    onSelectCell={setSelectedCellIndex}
+                    onDropFile={handleStageFile}
+                  />
+                  {active && (
+                    <div className="border-t border-white/[0.08]">
+                      <GradcamInspector
+                        item={active}
+                        selectedCellIndex={selectedCellIndex}
+                        onSelectCell={setSelectedCellIndex}
+                      />
+                    </div>
+                  )}
+                </section>
+              </div>
+
+              {/* Quiet 1-Line Disclaimer Strip */}
+              <div className="border-t border-white/[0.08] bg-[#0B0C0E] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/40 sm:px-6">
+                <span>Prototipe riset SDG-3 · Bukan alat diagnosis klinis</span>
+              </div>
             </motion.main>
           )}
         </AnimatePresence>
 
         <GuideAndDisclaimer
           open={guideOpen}
+          showFooter={!isWorkspace}
           onOpen={() => setGuideOpen(true)}
           onClose={() => setGuideOpen(false)}
         />
